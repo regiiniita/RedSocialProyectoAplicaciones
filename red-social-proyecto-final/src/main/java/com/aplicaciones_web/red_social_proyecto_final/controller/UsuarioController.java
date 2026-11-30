@@ -1,13 +1,17 @@
 package com.aplicaciones_web.red_social_proyecto_final.controller;
 
+import Dominio.Excepciones.AccesoDenegadoException;
 import Dominio.Excepciones.CredencialesInvalidasException;
 import Dominio.Excepciones.RecursoDuplicadoException;
 import Dominio.Excepciones.RecursoNoEncontradoException;
+import Dominio.Excepciones.ReglaNegocioException;
+import com.aplicaciones_web.red_social_proyecto_final.dto.api.EditarResenaRequest;
 import com.aplicaciones_web.red_social_proyecto_final.dto.api.FiltroCatalogo;
 import com.aplicaciones_web.red_social_proyecto_final.dto.api.RegistroRequest;
 import com.aplicaciones_web.red_social_proyecto_final.dto.api.SesionRequest;
 import com.aplicaciones_web.red_social_proyecto_final.services.CategoriaService;
 import com.aplicaciones_web.red_social_proyecto_final.services.LugarService;
+import com.aplicaciones_web.red_social_proyecto_final.services.ResenaService;
 import com.aplicaciones_web.red_social_proyecto_final.services.SesionService;
 import com.aplicaciones_web.red_social_proyecto_final.services.UsuarioService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,6 +22,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.aplicaciones_web.red_social_proyecto_final.dto.api.ActualizarPerfilRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -37,6 +42,9 @@ public class UsuarioController {
 
     @Autowired
     private SesionService sesionService;
+
+    @Autowired
+    private ResenaService resenaService;
 
     @Autowired
     private JwtDecoder jwtDecoder;
@@ -93,7 +101,51 @@ public class UsuarioController {
         String username = usernameDeSesion(sesion);
         if (username == null) return "redirect:/login";
         model.addAttribute("perfil", usuarioService.obtenerMiPerfil(username));
+        // Reseñas del usuario para la pestaña Reseñas (las mismas que da GET /api/resenas?autor=).
+        model.addAttribute("resenas", resenaService.consultarPublicas(username, null));
         return "usuario/perfil";
+    }
+
+    /**
+     * Botón Guardar de Editar reseña en Mi Perfil. Usa la misma lógica que PATCH /api/resenas/{id}:
+     * solo el autor puede editarla. El formulario manda _method=PATCH porque HTML solo envía GET y POST.
+     */
+    @PatchMapping(value = "/perfil/resenas/{id}", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+    public String editarResena(@PathVariable long id,
+                               @Valid @ModelAttribute EditarResenaRequest solicitud,
+                               BindingResult resultado,
+                               HttpSession sesion,
+                               RedirectAttributes redirect) {
+        String username = usernameDeSesion(sesion);
+        if (username == null) return "redirect:/login";
+        if (resultado.hasErrors()) {
+            redirect.addFlashAttribute("errorResena", resultado.getAllErrors().get(0).getDefaultMessage());
+            return "redirect:/perfil";
+        }
+        try {
+            resenaService.editar(username, id, solicitud);
+            redirect.addFlashAttribute("mensajeResena", "Reseña actualizada correctamente.");
+        } catch (RecursoNoEncontradoException | AccesoDenegadoException | ReglaNegocioException ex) {
+            redirect.addFlashAttribute("errorResena", ex.getMessage());
+        }
+        return "redirect:/perfil";
+    }
+
+    /**
+     * Botón Eliminar de la confirmación en Mi Perfil. Usa la misma lógica que DELETE /api/resenas/{id}:
+     * solo el autor puede borrarla. El formulario manda _method=DELETE.
+     */
+    @DeleteMapping("/perfil/resenas/{id}")
+    public String eliminarResena(@PathVariable long id, HttpSession sesion, RedirectAttributes redirect) {
+        String username = usernameDeSesion(sesion);
+        if (username == null) return "redirect:/login";
+        try {
+            resenaService.eliminar(username, id);
+            redirect.addFlashAttribute("mensajeResena", "Reseña eliminada correctamente.");
+        } catch (RecursoNoEncontradoException | AccesoDenegadoException ex) {
+            redirect.addFlashAttribute("errorResena", ex.getMessage());
+        }
+        return "redirect:/perfil";
     }
 
     /** Perfil público: encabezado con los datos de otro usuario. */

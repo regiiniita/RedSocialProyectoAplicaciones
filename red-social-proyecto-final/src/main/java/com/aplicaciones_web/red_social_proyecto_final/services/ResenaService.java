@@ -12,8 +12,11 @@ import com.aplicaciones_web.red_social_proyecto_final.repository.ResenaRepositor
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import Dominio.Excepciones.AccesoDenegadoException;
 import Dominio.Excepciones.RecursoNoEncontradoException;
+import Dominio.Excepciones.ReglaNegocioException;
 import com.aplicaciones_web.red_social_proyecto_final.dto.api.CrearResenaRequest;
+import com.aplicaciones_web.red_social_proyecto_final.dto.api.EditarResenaRequest;
 import com.aplicaciones_web.red_social_proyecto_final.dto.api.ResenaResponse;
 import com.aplicaciones_web.red_social_proyecto_final.model.CuentaUsuario;
 import com.aplicaciones_web.red_social_proyecto_final.repository.LugarRepository;
@@ -109,6 +112,57 @@ public class ResenaService {
         autor.setTotalResenas(autor.getTotalResenas() + 1);
         usuarios.save(autor);
         return aRespuesta(guardada);
+    }
+
+    /**
+     * Cambia la calificación y/o el comentario de una reseña del usuario autenticado.
+     * Solo se modifican los campos que se envían.
+     *
+     * @throws RecursoNoEncontradoException si la reseña no existe
+     * @throws AccesoDenegadoException si la reseña es de otro usuario
+     * @throws ReglaNegocioException si la reseña fue ocultada por moderación
+     */
+    @Transactional
+    public ResenaResponse editar(String username, long id, EditarResenaRequest solicitud) {
+        Resena resena = buscarPropia(username, id);
+        // Editarla no debe servir para volver a publicar algo que el administrador ocultó.
+        if (resena.getEstado() == EstadoResenia.OCULTA) {
+            throw new ReglaNegocioException("La reseña fue ocultada por moderación y no se puede editar");
+        }
+        if (solicitud.getCalificacion() != null) {
+            resena.setCalificacion(solicitud.getCalificacion());
+        }
+        if (solicitud.getTexto() != null) {
+            resena.setTexto(solicitud.getTexto().strip());
+        }
+        return aRespuesta(repositorio.save(resena));
+    }
+
+    /**
+     * Borra una reseña del usuario autenticado junto con sus reportes y la descuenta del contador del autor.
+     *
+     * @throws RecursoNoEncontradoException si la reseña no existe
+     * @throws AccesoDenegadoException si la reseña es de otro usuario
+     */
+    @Transactional
+    public void eliminar(String username, long id) {
+        Resena resena = buscarPropia(username, id);
+        CuentaUsuario autor = resena.getAutor();
+        // Primero los reportes, porque apuntan a la reseña (llave foránea).
+        reportes.eliminarPorResena(resena);
+        repositorio.deleteById(resena.getId());
+        autor.setTotalResenas(Math.max(0, autor.getTotalResenas() - 1));
+        usuarios.save(autor);
+    }
+
+    /** Busca la reseña y comprueba que su autor sea el usuario del token. */
+    private Resena buscarPropia(String username, long id) {
+        Resena resena = repositorio.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("La reseña no existe"));
+        if (!resena.getAutor().getUsername().equalsIgnoreCase(username)) {
+            throw new AccesoDenegadoException("Solo el autor puede modificar o eliminar esta reseña");
+        }
+        return resena;
     }
 
     private CuentaUsuario buscarUsuarioActivo(String username) {

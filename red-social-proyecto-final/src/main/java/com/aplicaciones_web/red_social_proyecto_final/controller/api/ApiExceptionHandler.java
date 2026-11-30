@@ -1,5 +1,6 @@
 package com.aplicaciones_web.red_social_proyecto_final.controller.api;
 
+import Dominio.Excepciones.AccesoDenegadoException;
 import Dominio.Excepciones.CredencialesInvalidasException;
 import Dominio.Excepciones.RecursoDuplicadoException;
 import Dominio.Excepciones.RecursoNoEncontradoException;
@@ -41,6 +42,12 @@ public class ApiExceptionHandler {
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ResponseEntity<ErrorResponse> noEncontrado(RecursoNoEncontradoException ex, HttpServletRequest req) {
         return respuesta(HttpStatus.NOT_FOUND, ex.getMessage(), req, null);
+    }
+
+    /** El recurso existe pero no pertenece al usuario del token, por ejemplo la reseña de otra persona: 403. */
+    @ExceptionHandler(AccesoDenegadoException.class)
+    public ResponseEntity<ErrorResponse> accesoDenegado(AccesoDenegadoException ex, HttpServletRequest req) {
+        return respuesta(HttpStatus.FORBIDDEN, ex.getMessage(), req, null);
     }
 
     /** Ya existe un recurso con el mismo dato único (usuario o correo): 409. */

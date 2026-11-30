@@ -46,4 +46,9 @@ public interface ReporteRepository extends JpaRepository<ReporteResena, Long> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from ReporteResena r where r.resena in (select s from Resena s where s.lugar = :lugar)")
     void eliminarPorLugar(@Param("lugar") Lugar lugar);
+
+    /** Borra los reportes de una reseña; se usa antes de borrar la reseña. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from ReporteResena r where r.resena = :resena")
+    void eliminarPorResena(@Param("resena") Resena resena);
 }

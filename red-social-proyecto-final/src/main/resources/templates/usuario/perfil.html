@@ -49,32 +49,54 @@
 
         <!-- Pestaña 1: Reseñas -->
         <section id="tabResenas" class="tab-contenido tab-contenido--activo">
-            <article class="tarjeta-resena-perfil">
+            <p th:if="${mensajeResena}" th:text="${mensajeResena}" class="aviso-resena aviso-resena--exito"></p>
+            <p th:if="${errorResena}" th:text="${errorResena}" class="aviso-resena aviso-resena--error"></p>
+
+            <!-- Thymeleaf genera una tarjeta por cada reseña del usuario con sesión iniciada. -->
+            <article class="tarjeta-resena-perfil" th:each="resena : ${resenas}">
                 <header class="tarjeta-resena-perfil__autor">
                     <svg class="avatar avatar--sm" viewBox="0 0 24 24" fill="none" stroke="#7A7A7A" stroke-width="1.5">
                         <circle cx="12" cy="8" r="4"></circle>
                         <path d="M4 20c0-4 4-6 8-6s8 2 8 6"></path>
                     </svg>
-                    <strong>Regina</strong>
+                    <strong th:text="${resena.autor.nombre}">Regina</strong>
+
+                    <!-- Todas las reseñas de Mi Perfil son del usuario, por eso todas se pueden editar. -->
+                    <button type="button" class="btn-editar-resena" title="Editar reseña" aria-label="Editar reseña"
+                            th:data-id="${resena.id}"
+                            th:data-lugar="${resena.lugar.nombre}"
+                            th:data-calificacion="${resena.calificacion}"
+                            th:data-texto="${resena.texto}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                        </svg>
+                    </button>
                 </header>
 
-                <div class="tarjeta-resena-perfil__grid">
+                <div class="tarjeta-resena-perfil__grid"
+                     th:classappend="${resena.lugar.imagen == null} ? 'tarjeta-resena-perfil__grid--sin-imagen'">
                     <div class="resena-info-superior">
-                        <h2 class="lugar-titulo"><a href="#">Starbucks Reserve Roastery</a></h2>
+                        <h2 class="lugar-titulo"><a href="#" th:text="${resena.lugar.nombre}">Lugar</a></h2>
                         <div class="lugar-meta">
-                            <span>Categoría: <strong>Cafetería</strong></span>
-                            <span class="lugar-meta__ubicacion">📍 <strong>New York, EU</strong></span>
+                            <span>Categoría: <strong th:text="${resena.lugar.categoria}">Categoría</strong></span>
+                            <span class="lugar-meta__ubicacion">📍 <strong th:text="${resena.lugar.direccion}">Dirección</strong></span>
                         </div>
-                        <p class="resena-texto">
-                            “Un lugar impresionante, más una experiencia que una simple cafetería. El espacio es enorme, muy bien diseñado y podés ver todo el proceso del café...”
-                        </p>
+                        <div class="estrellas" th:aria-label="|${resena.calificacion} de 5 estrellas|">
+                            <span th:each="i : ${#numbers.sequence(1, 5)}" class="estrella"
+                                  th:classappend="${i <= resena.calificacion} ? 'estrella--llena' : 'estrella--vacia'"></span>
+                        </div>
+                        <p class="resena-texto" th:text="|“${resena.texto}”|">Comentario</p>
+                        <span class="resena-fecha" th:text="${#temporals.format(resena.fecha, 'dd/MM/yyyy')}">01/01/2026</span>
                     </div>
 
-                    <div class="tarjeta-resena-perfil__media">
-                        <img th:src="@{/uploads/starbucks-reserve.jpg}" alt="Starbucks Reserve" class="tarjeta-resena-perfil__img">
+                    <div class="tarjeta-resena-perfil__media" th:if="${resena.lugar.imagen != null}">
+                        <img th:src="@{${resena.lugar.imagen}}" th:alt="${resena.lugar.nombre}" class="tarjeta-resena-perfil__img">
                     </div>
                 </div>
             </article>
+
+            <p th:if="${#lists.isEmpty(resenas)}" class="resenas-vacio">Todavía no has compartido reseñas.</p>
         </section>
 
         <!-- Pestaña 2: Seguidores -->
@@ -189,6 +211,127 @@
             </div>
         </section>
 
+        <!-- Modal: Editar Reseña (mismo diseño que Compartir reseña) -->
+        <div class="modal-overlay" id="modalEditarResena">
+            <div class="modal-card">
+                <header class="modal-card__header">
+                    <div class="modal-card__titulos">
+                        <h2 class="modal-card__titulo">EDITAR RESEÑA</h2>
+                        <p class="modal-card__subtitulo">Cambia tu calificación o tu comentario.</p>
+                    </div>
+                    <button type="button" class="modal-card__btn-cerrar" id="btnCerrarEditar" aria-label="Cerrar">&times;</button>
+                </header>
+
+                <!-- La acción se completa con el id de la reseña al abrir el modal. -->
+                <form th:action="@{/perfil/resenas/0}" method="post" class="modal-card__form" id="formEditarResena">
+                    <input type="hidden" name="_method" value="PATCH">
+
+                    <!-- El lugar no se cambia al editar; solo se muestra. -->
+                    <div class="grupo-form">
+                        <label class="etiqueta-modal" for="editarLugar">Lugar</label>
+                        <input type="text" id="editarLugar" class="campo campo--borde campo-lugar-fijo" readonly>
+                    </div>
+
+                    <div class="seccion-estrellas-modal">
+                        <h3 class="estrellas-pregunta">¿Cómo fue tu experiencia?</h3>
+                        <div class="estrellas-selector" id="estrellasEditar">
+                            <span class="estrella-interactiva" data-val="1">☆</span>
+                            <span class="estrella-interactiva" data-val="2">☆</span>
+                            <span class="estrella-interactiva" data-val="3">☆</span>
+                            <span class="estrella-interactiva" data-val="4">☆</span>
+                            <span class="estrella-interactiva" data-val="5">☆</span>
+                        </div>
+                        <input type="hidden" name="calificacion" id="editarCalificacion">
+                    </div>
+
+                    <div class="grupo-form">
+                        <label class="etiqueta-modal" for="editarTexto">Comentario / Reseña</label>
+                        <textarea name="texto" id="editarTexto" class="campo campo--borde textarea-modal"
+                                  maxlength="1000" placeholder="Cuenta tu experiencia en este lugar..." required></textarea>
+                    </div>
+
+                    <footer class="modal-card__acciones modal-card__acciones--editar">
+                        <button type="button" class="btn-modal-eliminar" id="btnAbrirEliminar">Eliminar</button>
+                        <div class="modal-card__acciones-derecha">
+                            <button type="button" class="btn-modal-cancelar" id="btnCancelarEditar">Cancelar</button>
+                            <button type="submit" class="btn btn--primario btn-modal-publicar">Guardar</button>
+                        </div>
+                    </footer>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal: Confirmar Eliminar Reseña -->
+        <div class="modal-overlay" id="modalEliminarResena">
+            <div class="modal-confirmacion">
+                <span class="modal-confirmacion__icono" aria-hidden="true">!</span>
+                <h2 class="modal-confirmacion__titulo">¿Eliminar esta reseña?</h2>
+                <p class="modal-confirmacion__texto">Esta acción es permanente y no se podrá deshacer.</p>
+
+                <form th:action="@{/perfil/resenas/0}" method="post" id="formEliminarResena" class="modal-confirmacion__acciones">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="button" class="btn-confirmacion btn-confirmacion--cancelar" id="btnCancelarEliminar">Cancelar</button>
+                    <button type="submit" class="btn-confirmacion btn-confirmacion--peligro">Eliminar</button>
+                </form>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                const modalEditar = document.getElementById("modalEditarResena");
+                const modalEliminar = document.getElementById("modalEliminarResena");
+                const formEditar = document.getElementById("formEditarResena");
+                const formEliminar = document.getElementById("formEliminarResena");
+                const inputLugar = document.getElementById("editarLugar");
+                const inputTexto = document.getElementById("editarTexto");
+                const inputCalificacion = document.getElementById("editarCalificacion");
+                const estrellas = document.querySelectorAll("#estrellasEditar .estrella-interactiva");
+                // Ruta base sin el id; Thymeleaf la genera con el contexto correcto.
+                const rutaBase = formEditar.getAttribute("action").replace(/0$/, "");
+
+                function pintarEstrellas(valor) {
+                    inputCalificacion.value = valor;
+                    estrellas.forEach((e, i) => {
+                        const llena = i < valor;
+                        e.textContent = llena ? "★" : "☆";
+                        e.classList.toggle("estrella--activa", llena);
+                    });
+                }
+
+                estrellas.forEach((estrella, idx) => {
+                    estrella.addEventListener("click", () => pintarEstrellas(idx + 1));
+                });
+
+                // Abre Editar con los datos de la reseña elegida.
+                document.querySelectorAll(".btn-editar-resena").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        const id = btn.dataset.id;
+                        formEditar.action = rutaBase + id;
+                        formEliminar.action = rutaBase + id;
+                        inputLugar.value = btn.dataset.lugar;
+                        inputTexto.value = btn.dataset.texto;
+                        pintarEstrellas(Number(btn.dataset.calificacion));
+                        modalEditar.classList.add("modal-overlay--activo");
+                    });
+                });
+
+                function cerrarEditar() { modalEditar.classList.remove("modal-overlay--activo"); }
+                function cerrarEliminar() { modalEliminar.classList.remove("modal-overlay--activo"); }
+
+                document.getElementById("btnCerrarEditar").addEventListener("click", cerrarEditar);
+                document.getElementById("btnCancelarEditar").addEventListener("click", cerrarEditar);
+                modalEditar.addEventListener("click", e => { if (e.target === modalEditar) cerrarEditar(); });
+
+                // Eliminar, dentro de Editar, pide confirmación antes de borrar.
+                document.getElementById("btnAbrirEliminar").addEventListener("click", () => {
+                    cerrarEditar();
+                    modalEliminar.classList.add("modal-overlay--activo");
+                });
+                document.getElementById("btnCancelarEliminar").addEventListener("click", cerrarEliminar);
+                modalEliminar.addEventListener("click", e => { if (e.target === modalEliminar) cerrarEliminar(); });
+            });
+        </script>
+
         <!-- Modal: Confirmar Dejar de Seguir -->
         <div class="modal-unfollow-overlay" id="modalDejarSeguir">
             <div class="modal-unfollow-card">
@@ -207,6 +350,7 @@
                 <button type="button" class="btn-confirmar-unfollow" id="btnConfirmarUnfollow">Dejar de seguir</button>
             </div>
         </div>
+
 
         <script>
             document.addEventListener("DOMContentLoaded", function() {
