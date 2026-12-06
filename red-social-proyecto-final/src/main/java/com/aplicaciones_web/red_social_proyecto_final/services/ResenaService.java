@@ -72,18 +72,25 @@ public class ResenaService {
                 .forEach(r -> r.setEstado(EstadoReporte.REVISADO));
     }
 
-    /**
-     * Reseñas visibles para la comunidad: feed Tu comunidad y pestaña Reseñas de un perfil.
-     *
-     * @param autor usuario que escribió las reseñas; vacío para no filtrar por autor
-     * @param seguidoPor usuario cuyos seguidos escribieron las reseñas; vacío para no filtrar
-     * @throws RecursoNoEncontradoException si alguno de los usuarios no existe o está inactivo
-     */
     @Transactional(readOnly = true)
     public List<ResenaResponse> consultarPublicas(String autor, String seguidoPor) {
+        return consultarPublicas(autor, seguidoPor, null);
+    }
+
+    /**
+     * Igual que la anterior, y además puede limitarse a las reseñas de un lugar (página de detalle).
+     *
+     * @param lugarId lugar del que se quieren las reseñas; null para no filtrar por lugar
+     * @throws RecursoNoEncontradoException si el lugar, o alguno de los usuarios, no existe o está inactivo
+     */
+    @Transactional(readOnly = true)
+    public List<ResenaResponse> consultarPublicas(String autor, String seguidoPor, Long lugarId) {
         Long autorId = autor == null || autor.isBlank() ? null : buscarUsuarioActivo(autor).getId();
         Long seguidorId = seguidoPor == null || seguidoPor.isBlank() ? null : buscarUsuarioActivo(seguidoPor).getId();
-        return repositorio.buscarPublicas(EstadoResenia.OCULTA, autorId, seguidorId).stream()
+        if (lugarId != null && !lugares.existsById(lugarId)) {
+            throw new RecursoNoEncontradoException("El lugar no existe");
+        }
+        return repositorio.buscarPublicas(EstadoResenia.OCULTA, autorId, seguidorId, lugarId).stream()
                 .map(ResenaService::aRespuesta)
                 .toList();
     }

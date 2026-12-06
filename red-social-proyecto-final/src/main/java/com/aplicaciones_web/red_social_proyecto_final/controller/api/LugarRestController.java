@@ -6,10 +6,7 @@ import com.aplicaciones_web.red_social_proyecto_final.services.LugarService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/lugares")
@@ -26,5 +23,15 @@ public class LugarRestController {
     public List<LugarVista> listar(@Valid @ModelAttribute FiltroCatalogo filtro) {
         return lugarService.consultarCatalogo(
                 filtro.getQuery(), filtro.getCategoria(), filtro.getOrden());
+    }
+
+    /**
+     * La página de detalle del lugar consulta GET /api/lugares/{id}. Es pública: no necesita token.
+     * Incluye foto, dirección, horario, teléfono, rango de precios, promedio y total de reseñas.
+     * Responde 404 si el lugar no existe.
+     */
+    @GetMapping("/{id}")
+    public LugarVista detalle(@PathVariable long id) {
+        return lugarService.detalle(id);
     }
 }

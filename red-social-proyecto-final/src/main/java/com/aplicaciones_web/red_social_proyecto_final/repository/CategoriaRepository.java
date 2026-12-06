@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 /** Consulta y guarda las categorías del catálogo. */
 @Repository
@@ -42,4 +43,7 @@ public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
      * @return true si otra categoría ya tiene ese nombre
      */
     boolean existsByNombreIgnoreCaseAndIdNot(String nombre, Long id);
+
+    /** Busca una categoría por su nombre exacto, sin distinguir mayúsculas; la usan los datos de prueba. */
+    Optional<Categoria> findByNombreIgnoreCase(String nombre);
 }

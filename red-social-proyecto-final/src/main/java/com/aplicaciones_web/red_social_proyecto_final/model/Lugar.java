@@ -35,4 +35,22 @@ public class Lugar {
     // Ruta pública de la imagen, por ejemplo /uploads/lugares/<uuid>.png
     @Column(length = 255)
     private String imagen;
+
+    // Identificador de la imagen en Cloudinary; sirve para reemplazarla o borrarla.
+    @Column(name = "imagen_public_id", length = 255)
+    private String imagenPublicId;
+
+    // Texto libre, por ejemplo "Lun-Vie 8:00-22:00, Sáb-Dom 9:00-23:00".
+    @Column(length = 200)
+    private String horario;
+
+    @Column(length = 30)
+    private String telefono;
+
+    // Rango de precios en pesos por persona; se muestra como "$60-200". Ambos son opcionales.
+    @Column(name = "precio_minimo")
+    private Integer precioMinimo;
+
+    @Column(name = "precio_maximo")
+    private Integer precioMaximo;
 }

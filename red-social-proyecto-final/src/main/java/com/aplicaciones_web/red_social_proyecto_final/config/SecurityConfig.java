@@ -85,6 +85,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll()
                         .requestMatchers("/api/usuarios/me", "/api/usuarios/me/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/resenas").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/resenas/*/reportes").authenticated()
                         .requestMatchers(HttpMethod.PATCH, "/api/resenas/*").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/resenas/*").authenticated()
                         .requestMatchers("/admin/login", "/styles/**", "/uploads/**", "/images/**", "/img/**").permitAll()

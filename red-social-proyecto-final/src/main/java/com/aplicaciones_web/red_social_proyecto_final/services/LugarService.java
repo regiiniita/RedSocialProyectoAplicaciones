@@ -17,16 +17,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import Dominio.Excepciones.RecursoNoEncontradoException;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -37,15 +34,16 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class LugarService {
 
-    private static final long MAX_IMAGEN = 10L * 1024 * 1024;
-    private static final String RUTA_PUBLICA = "/uploads/lugares/";
+    private static final String RUTA_LOCAL = "/uploads/lugares/";
+    private static final String SUBCARPETA_CLOUDINARY = "lugares";
 
     private final LugarRepository repositorio;
     private final CategoriaRepository categorias;
     private final ResenaRepository resenas;
     private final ReporteRepository reportes;
+    private final CloudinaryService cloudinary;
 
-    // Debe coincidir con la carpeta que sirve WebConfig en /uploads/**.
+    // Solo para borrar imágenes antiguas que todavía viven en la carpeta local (antes de migrarlas a Cloudinary).
     @Value("${app.uploads.dir:src/main/resources/static/uploads}")
     private String directorioUploads;
 
@@ -107,59 +105,112 @@ public class LugarService {
         return resultados;
     }
 
+    /** Datos de un lugar para la página de detalle. */
+    @Transactional(readOnly = true)
+    public LugarVista detalle(long id) {
+        var lugar = repositorio.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("El lugar no existe"));
+        return aVista(lugar, resenas.resumenDeLugar(id, EstadoResenia.OCULTA).orElse(null));
+    }
+
     /**
-     * Registra un lugar nuevo después de validar sus datos y guardar la imagen.
+     * Registra un lugar nuevo después de validar sus datos y subir la imagen a Cloudinary.
      * @throws IllegalArgumentException si algún dato no es válido o el lugar ya existe
      */
     @Transactional
-    public void guardar(String nombre, Long idCategoria, String direccion, String descripcion, MultipartFile imagen) {
+    public void guardar(String nombre, Long idCategoria, String direccion, String descripcion,
+                        String horario, String telefono, Integer precioMinimo, Integer precioMaximo,
+                        MultipartFile imagen) {
         String n = validarNombre(nombre);
         String dir = validarDireccion(direccion);
         String desc = validarDescripcion(descripcion);
+        String hor = validarHorario(horario);
+        String tel = validarTelefono(telefono);
+        validarPrecios(precioMinimo, precioMaximo);
         Categoria categoria = buscarCategoria(idCategoria);
         if (repositorio.existsByNombreIgnoreCaseAndDireccionIgnoreCase(n, dir)) {
             throw new IllegalArgumentException("Ya existe un lugar con ese nombre y esa dirección.");
         }
-        String ruta = guardarImagen(imagen);
+        var subida = cloudinary.subir(imagen, SUBCARPETA_CLOUDINARY);
         try {
-            repositorio.save(new Lugar(null, n, categoria, dir, desc, ruta));
+            Lugar lugar = new Lugar();
+            lugar.setNombre(n);
+            lugar.setCategoria(categoria);
+            lugar.setDireccion(dir);
+            lugar.setDescripcion(desc);
+            lugar.setHorario(hor);
+            lugar.setTelefono(tel);
+            lugar.setPrecioMinimo(precioMinimo);
+            lugar.setPrecioMaximo(precioMaximo);
+            lugar.setImagen(subida.url());
+            lugar.setImagenPublicId(subida.publicId());
+            repositorio.save(lugar);
             actualizarTotal(categoria);
         } catch (RuntimeException ex) {
-            borrarImagen(ruta);
+            cloudinary.borrar(subida.publicId());
             throw ex;
         }
     }
 
     /**
-     * Modifica los datos de un lugar; la imagen se conserva.
+     * Modifica los datos de un lugar. Si llega una imagen nueva reemplaza a la anterior;
+     * si no llega, la imagen se conserva.
      * @throws IllegalArgumentException si el lugar o la categoría no existen o los datos no son válidos
      */
     @Transactional
-    public void actualizar(long id, String nombre, Long idCategoria, String direccion, String descripcion) {
+    public void actualizar(long id, String nombre, Long idCategoria, String direccion, String descripcion,
+                           String horario, String telefono, Integer precioMinimo, Integer precioMaximo,
+                           MultipartFile imagenNueva) {
         var lugar = repositorio.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("El lugar no existe."));
         String n = validarNombre(nombre);
         String dir = validarDireccion(direccion);
         String desc = validarDescripcion(descripcion);
+        String hor = validarHorario(horario);
+        String tel = validarTelefono(telefono);
+        validarPrecios(precioMinimo, precioMaximo);
         Categoria nueva = buscarCategoria(idCategoria);
         // Se excluye el propio lugar para permitir guardar sin cambiar nombre ni dirección.
         if (repositorio.existsByNombreIgnoreCaseAndDireccionIgnoreCaseAndIdNot(n, dir, id)) {
             throw new IllegalArgumentException("Ya existe otro lugar con ese nombre y esa dirección.");
         }
         Categoria anterior = lugar.getCategoria();
-        lugar.setNombre(n);
-        lugar.setDireccion(dir);
-        lugar.setDescripcion(desc);
-        lugar.setCategoria(nueva);
-        repositorio.save(lugar);
-        if (!anterior.getId().equals(nueva.getId())) {
-            actualizarTotal(anterior);
-            actualizarTotal(nueva);
+        String publicIdAnterior = lugar.getImagenPublicId();
+        String rutaAnterior = lugar.getImagen();
+
+        boolean cambiaImagen = imagenNueva != null && !imagenNueva.isEmpty();
+        CloudinaryService.ImagenSubida subida = cambiaImagen ? cloudinary.subir(imagenNueva, SUBCARPETA_CLOUDINARY) : null;
+        try {
+            lugar.setNombre(n);
+            lugar.setDireccion(dir);
+            lugar.setDescripcion(desc);
+            lugar.setHorario(hor);
+            lugar.setTelefono(tel);
+            lugar.setPrecioMinimo(precioMinimo);
+            lugar.setPrecioMaximo(precioMaximo);
+            lugar.setCategoria(nueva);
+            if (subida != null) {
+                lugar.setImagen(subida.url());
+                lugar.setImagenPublicId(subida.publicId());
+            }
+            repositorio.save(lugar);
+            if (!anterior.getId().equals(nueva.getId())) {
+                actualizarTotal(anterior);
+                actualizarTotal(nueva);
+            }
+        } catch (RuntimeException ex) {
+            if (subida != null) cloudinary.borrar(subida.publicId());
+            throw ex;
+        }
+        // La imagen anterior se borra hasta que lo nuevo quedó guardado.
+        if (subida != null) {
+            cloudinary.borrar(publicIdAnterior);
+            borrarImagenLocal(rutaAnterior);
         }
     }
 
     /**
-     * Elimina un lugar junto con sus reseñas y los reportes de esas reseñas.
+     * Elimina un lugar junto con sus reseñas, los reportes de esas reseñas y su imagen.
      * @throws IllegalArgumentException si el lugar no existe
      */
     @Transactional
@@ -167,7 +218,8 @@ public class LugarService {
         var lugar = repositorio.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("El lugar no existe."));
         Long idCategoria = lugar.getCategoria().getId();
-        String imagen = lugar.getImagen();
+        String publicId = lugar.getImagenPublicId();
+        String rutaLocal = lugar.getImagen();
 
         // Cada autor pierde una reseña en su contador.
         for (Resena r : resenas.findByLugar(lugar)) {
@@ -180,7 +232,8 @@ public class LugarService {
         repositorio.deleteById(id);
 
         categorias.findById(idCategoria).ifPresent(this::actualizarTotal);
-        borrarImagen(imagen);
+        cloudinary.borrar(publicId);
+        borrarImagenLocal(rutaLocal);
     }
 
     // El total de la categoría se calcula con una consulta para que siempre coincida con la realidad.
@@ -215,39 +268,40 @@ public class LugarService {
         return d;
     }
 
-    /** Valida que sea PNG o JPG de hasta 10 MB y la guarda con un nombre único. */
-    private String guardarImagen(MultipartFile imagen) {
-        if (imagen == null || imagen.isEmpty()) throw new IllegalArgumentException("La imagen es obligatoria.");
-        if (imagen.getSize() > MAX_IMAGEN) throw new IllegalArgumentException("La imagen no puede pasar de 10 MB.");
-        String tipo = imagen.getContentType();
-        String original = imagen.getOriginalFilename() == null ? "" : imagen.getOriginalFilename().toLowerCase(Locale.ROOT);
-        String extension;
-        if ("image/png".equals(tipo) && original.endsWith(".png")) {
-            extension = ".png";
-        } else if ("image/jpeg".equals(tipo) && (original.endsWith(".jpg") || original.endsWith(".jpeg"))) {
-            extension = ".jpg";
-        } else {
-            throw new IllegalArgumentException("La imagen debe ser PNG o JPG.");
+    // El horario es opcional; vacío se guarda como null.
+    private static String validarHorario(String horario) {
+        String h = horario == null ? "" : horario.strip();
+        if (h.length() > 200) throw new IllegalArgumentException("El horario no puede pasar de 200 caracteres.");
+        return h.isEmpty() ? null : h;
+    }
+
+    // El teléfono es opcional: dígitos, espacios y + - ( ).
+    private static String validarTelefono(String telefono) {
+        String t = telefono == null ? "" : telefono.strip();
+        if (t.isEmpty()) return null;
+        if (t.length() > 30 || !t.matches("[0-9+()\\-\\s]+")) {
+            throw new IllegalArgumentException("El teléfono solo puede llevar números, espacios y los signos + - ( ).");
         }
-        try {
-            Path carpeta = Paths.get(directorioUploads, "lugares");
-            Files.createDirectories(carpeta);
-            String archivo = UUID.randomUUID() + extension;
-            try (InputStream in = imagen.getInputStream()) {
-                Files.copy(in, carpeta.resolve(archivo));
-            }
-            return RUTA_PUBLICA + archivo;
-        } catch (IOException ex) {
-            throw new IllegalArgumentException("No se pudo guardar la imagen.");
+        return t;
+    }
+
+    // Los precios son opcionales; si vienen los dos, el mínimo no puede ser mayor al máximo.
+    private static void validarPrecios(Integer minimo, Integer maximo) {
+        if ((minimo != null && minimo < 0) || (maximo != null && maximo < 0)) {
+            throw new IllegalArgumentException("Los precios no pueden ser negativos.");
+        }
+        if (minimo != null && maximo != null && minimo > maximo) {
+            throw new IllegalArgumentException("El precio mínimo no puede ser mayor al máximo.");
         }
     }
 
-    private void borrarImagen(String ruta) {
-        if (ruta == null || !ruta.startsWith(RUTA_PUBLICA)) return;
+    /** Borra una imagen antigua de la carpeta local. Las URL de Cloudinary se ignoran aquí. */
+    private void borrarImagenLocal(String ruta) {
+        if (ruta == null || !ruta.startsWith(RUTA_LOCAL)) return;
         try {
-            Files.deleteIfExists(Paths.get(directorioUploads, "lugares", ruta.substring(RUTA_PUBLICA.length())));
+            Files.deleteIfExists(Paths.get(directorioUploads, "lugares", ruta.substring(RUTA_LOCAL.length())));
         } catch (IOException ignorada) {
-            // Un archivo huérfano no debe impedir eliminar el lugar.
+            // Un archivo huérfano no debe impedir la operación.
         }
     }
 
@@ -259,6 +313,7 @@ public class LugarService {
         double promedio = resumen == null || resumen.getPromedio() == null
                 ? 0 : Math.round(resumen.getPromedio() * 10.0) / 10.0;
         return new LugarVista(l.getId(), l.getNombre(), categoria, l.getDireccion(), total, promedio,
-                l.getDescripcion() == null ? "" : l.getDescripcion(), l.getImagen());
+                l.getDescripcion() == null ? "" : l.getDescripcion(), l.getImagen(),
+                l.getHorario(), l.getTelefono(), l.getPrecioMinimo(), l.getPrecioMaximo());
     }
 }

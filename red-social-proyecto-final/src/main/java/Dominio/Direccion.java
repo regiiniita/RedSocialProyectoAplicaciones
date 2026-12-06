@@ -63,4 +63,19 @@ public class Direccion {
     public void setCiudad(String ciudad) {
         this.ciudad = ciudad;
     }
+
+    /** Dirección en una sola línea, como se guarda en la entidad persistida (columna direccion). */
+    public String getDireccionCompleta() {
+        StringBuilder sb = new StringBuilder();
+        agregar(sb, ((nombreCalle == null ? "" : nombreCalle) + " " + (numero == null ? "" : numero)).trim());
+        agregar(sb, colonia);
+        agregar(sb, ((codigoPostal == null ? "" : codigoPostal) + " " + (ciudad == null ? "" : ciudad)).trim());
+        return sb.toString();
+    }
+
+    private static void agregar(StringBuilder sb, String parte) {
+        if (parte == null || parte.isBlank()) return;
+        if (sb.length() > 0) sb.append(", ");
+        sb.append(parte.strip());
+    }
 }

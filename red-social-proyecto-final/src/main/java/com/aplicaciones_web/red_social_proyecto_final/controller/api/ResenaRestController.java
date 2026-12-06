@@ -13,6 +13,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import com.aplicaciones_web.red_social_proyecto_final.dto.api.ReportarResenaRequest;
+import com.aplicaciones_web.red_social_proyecto_final.services.ReporteService;
 
 @RestController
 @RequestMapping("/api/resenas")
@@ -20,6 +22,9 @@ public class ResenaRestController {
 
     @Autowired
     private ResenaService resenaService;
+
+    @Autowired
+    private ReporteService reporteService;
 
     /**
      * El feed Tu comunidad consulta GET /api/resenas?seguidoPor={username} para mostrar las reseñas
@@ -29,7 +34,7 @@ public class ResenaRestController {
      */
     @GetMapping
     public List<ResenaResponse> listar(@Valid @ModelAttribute FiltroResenas filtro) {
-        return resenaService.consultarPublicas(filtro.getAutor(), filtro.getSeguidoPor());
+        return resenaService.consultarPublicas(filtro.getAutor(), filtro.getSeguidoPor(), filtro.getLugarId());
     }
 
     /**
@@ -65,5 +70,18 @@ public class ResenaRestController {
     public ResponseEntity<Void> eliminar(Authentication autenticacion, @PathVariable long id) {
         resenaService.eliminar(autenticacion.getName(), id);
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * El botón Reportar del modal Reportar reseña envía el motivo y los detalles a
+     * POST /api/resenas/{id}/reportes. Se usa POST porque se crea un reporte. Requiere JWT.
+     * El reporte es anónimo para la comunidad; solo lo ve el administrador. Responde 201 sin cuerpo.
+     * 404 si la reseña no existe, 422 si es propia, ya está oculta o ya la reportaste.
+     */
+    @PostMapping(value = "/{id}/reportes", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> reportar(Authentication autenticacion, @PathVariable long id,
+                                         @Valid @RequestBody ReportarResenaRequest solicitud) {
+        reporteService.reportar(autenticacion.getName(), id, solicitud);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 }

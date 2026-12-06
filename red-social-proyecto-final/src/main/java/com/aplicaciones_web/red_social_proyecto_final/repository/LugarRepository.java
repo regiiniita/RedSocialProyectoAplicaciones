@@ -35,4 +35,7 @@ public interface LugarRepository extends JpaRepository<Lugar, Long> {
 
     /** Cantidad de lugares de una categoría; alimenta totalLugares. */
     long countByCategoria(Categoria categoria);
+
+    /** Evita duplicar un lugar de prueba aunque su dirección haya cambiado. */
+    boolean existsByNombreIgnoreCase(String nombre);
 }

@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 /** Consulta y guarda las reseñas que modera el administrador. */
 @Repository
@@ -79,12 +80,23 @@ public interface ResenaRepository extends JpaRepository<Resena, Long> {
             where r.estado <> :oculta
               and r.autor.activo = true
               and (:autorId is null or r.autor.id = :autorId)
+              and (:lugarId is null or r.lugar.id = :lugarId)
               and (:seguidorId is null or r.autor.id in
                    (select s.seguido.id from SeguimientoUsuario s where s.seguidor.id = :seguidorId))
             order by r.fecha desc, r.id desc
             """)
     List<Resena> buscarPublicas(@Param("oculta") EstadoResenia oculta,
                                 @Param("autorId") Long autorId,
-                                @Param("seguidorId") Long seguidorId);
+                                @Param("seguidorId") Long seguidorId,
+                                @Param("lugarId") Long lugarId);
+
+    /** Cantidad y promedio de reseñas de un solo lugar, sin contar las ocultas. Vacío si no tiene reseñas. */
+    @Query("""
+        select r.lugar.id as lugarId, count(r) as total, avg(r.calificacion) as promedio
+        from Resena r
+        where r.lugar.id = :lugarId and r.estado <> :excluido
+        group by r.lugar.id
+        """)
+    Optional<ResumenLugar> resumenDeLugar(@Param("lugarId") Long lugarId, @Param("excluido") EstadoResenia excluido);
 
 }

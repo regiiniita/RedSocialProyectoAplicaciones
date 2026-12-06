@@ -10,9 +10,11 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.core.annotation.Order;
 
 /** Agrega cuentas mock para probar el módulo sin reemplazar los datos existentes. */
 @Component
+@Order(0)                                            // línea nueva
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "app.datos-prueba.habilitados", havingValue = "true")
 public class DatosIniciales implements ApplicationRunner {

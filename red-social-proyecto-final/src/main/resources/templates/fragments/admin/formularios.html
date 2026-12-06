@@ -35,6 +35,28 @@
                 </div>
             </div>
 
+            <div class="modal__grid-2">
+                <div class="grupo-form">
+                    <label class="etiqueta" th:for="|horarioLugar-${prefijo}|">Horario</label>
+                    <input type="text" th:id="|horarioLugar-${prefijo}|" name="horarioLugar" class="campo campo--borde" maxlength="200" placeholder="Ej. Lun-Vie 8:00-22:00" th:value="${registro == null ? '' : registro.horario}">
+                </div>
+                <div class="grupo-form">
+                    <label class="etiqueta" th:for="|telefonoLugar-${prefijo}|">Teléfono</label>
+                    <input type="tel" th:id="|telefonoLugar-${prefijo}|" name="telefonoLugar" class="campo campo--borde" maxlength="30" placeholder="Ej. 644 123 4567" th:value="${registro == null ? '' : registro.telefono}">
+                </div>
+            </div>
+
+            <div class="modal__grid-2">
+                <div class="grupo-form">
+                    <label class="etiqueta" th:for="|precioMinimoLugar-${prefijo}|">Precio mínimo ($)</label>
+                    <input type="number" min="0" th:id="|precioMinimoLugar-${prefijo}|" name="precioMinimoLugar" class="campo campo--borde" placeholder="60" th:value="${registro == null ? null : registro.precioMinimo}">
+                </div>
+                <div class="grupo-form">
+                    <label class="etiqueta" th:for="|precioMaximoLugar-${prefijo}|">Precio máximo ($)</label>
+                    <input type="number" min="0" th:id="|precioMaximoLugar-${prefijo}|" name="precioMaximoLugar" class="campo campo--borde" placeholder="200" th:value="${registro == null ? null : registro.precioMaximo}">
+                </div>
+            </div>
+
             <div class="grupo-form modal__campo-relativo">
                 <label class="etiqueta" th:for="|descripcionLugar-${prefijo}|">Descripción</label>
                 <textarea th:id="|descripcionLugar-${prefijo}|" name="descripcionLugar" class="campo campo--borde" placeholder="Describe brevemente el lugar..." maxlength="500" th:text="${registro == null ? '' : registro.descripcion}"></textarea>

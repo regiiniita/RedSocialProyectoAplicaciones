@@ -193,10 +193,15 @@ public class AdminController {
                                @RequestParam(required = false) Long categoriaLugar,
                                @RequestParam String direccionCompleta,
                                @RequestParam(defaultValue = "") String descripcionLugar,
+                               @RequestParam(defaultValue = "") String horarioLugar,
+                               @RequestParam(defaultValue = "") String telefonoLugar,
+                               @RequestParam(required = false) Integer precioMinimoLugar,
+                               @RequestParam(required = false) Integer precioMaximoLugar,
                                @RequestParam(required = false) MultipartFile imagenLugar,
                                RedirectAttributes redirect) {
         try {
-            lugarService.guardar(nombreLugar, categoriaLugar, direccionCompleta, descripcionLugar, imagenLugar);
+            lugarService.guardar(nombreLugar, categoriaLugar, direccionCompleta, descripcionLugar,
+                    horarioLugar, telefonoLugar, precioMinimoLugar, precioMaximoLugar, imagenLugar);
             redirect.addFlashAttribute("mensaje", "Lugar creado correctamente.");
         } catch (IllegalArgumentException ex) {
             redirect.addFlashAttribute("error", ex.getMessage());
@@ -210,9 +215,15 @@ public class AdminController {
                                   @RequestParam(required = false) Long categoriaLugar,
                                   @RequestParam String direccionCompleta,
                                   @RequestParam(defaultValue = "") String descripcionLugar,
+                                  @RequestParam(defaultValue = "") String horarioLugar,
+                                  @RequestParam(defaultValue = "") String telefonoLugar,
+                                  @RequestParam(required = false) Integer precioMinimoLugar,
+                                  @RequestParam(required = false) Integer precioMaximoLugar,
+                                  @RequestParam(required = false) MultipartFile imagenLugar,
                                   RedirectAttributes redirect) {
         try {
-            lugarService.actualizar(idLugar, nombreLugar, categoriaLugar, direccionCompleta, descripcionLugar);
+            lugarService.actualizar(idLugar, nombreLugar, categoriaLugar, direccionCompleta, descripcionLugar,
+                    horarioLugar, telefonoLugar, precioMinimoLugar, precioMaximoLugar, imagenLugar);
             redirect.addFlashAttribute("mensaje", "Lugar actualizado correctamente.");
         } catch (IllegalArgumentException ex) {
             redirect.addFlashAttribute("error", ex.getMessage());
