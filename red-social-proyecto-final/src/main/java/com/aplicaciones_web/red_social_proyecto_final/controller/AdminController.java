@@ -125,6 +125,20 @@ public class AdminController {
         return "redirect:/admin/usuarios";
     }
 
+    /**
+     * Procesa la reactivación y redirige al listado para evitar repetir el envío.
+     */
+    @PostMapping("/usuarios/reactivar")
+    public String reactivar(@RequestParam long idUsuario, RedirectAttributes redirect) {
+        try {
+            usuarioService.reactivar(idUsuario);
+            redirect.addFlashAttribute("mensaje", "Usuario reactivado correctamente.");
+        } catch (IllegalArgumentException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/admin/usuarios";
+    }
+
     // categorias
 
     @GetMapping("/categorias")

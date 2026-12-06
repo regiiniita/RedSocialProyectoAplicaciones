@@ -21,4 +21,10 @@ public class UsuarioVista {
     public boolean isDesactivable() {
         return "Activo".equals(estado) && !administrador;
     }
+
+
+    /** Indica si la tabla debe ofrecer la acción de reactivar. */
+    public boolean isReactivable() {
+        return "Inactivo".equals(estado) && !administrador;
+    }
 }

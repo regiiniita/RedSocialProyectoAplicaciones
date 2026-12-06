@@ -45,6 +45,9 @@
                                         <a class="btn btn--primario btn--pequeno" th:if="${usuario.desactivable}" th:href="|#modal-desactivar-usuario-${usuario.id}|" aria-label="Desactivar usuario">
                                             Desactivar
                                         </a>
+                                        <a class="btn btn--secundario btn--pequeno" th:if="${usuario.reactivable}" th:href="|#modal-reactivar-usuario-${usuario.id}|" aria-label="Reactivar usuario">
+                                            Reactivar
+                                        </a>
                                     </div>
                                 </td>
                             </tr>
@@ -72,6 +75,22 @@
                     </form>
                 </div>
             </div>
+            <div th:each="usuario : ${usuarios}" th:if="${usuario.reactivable}" th:id="|modal-reactivar-usuario-${usuario.id}|" class="modal-overlay">
+                <div class="modal modal--alerta">
+                    <!-- th:action permite incluir el token CSRF en este envío. -->
+                    <form th:action="@{/admin/usuarios/reactivar}" method="POST">
+                        <input type="hidden" name="idUsuario" th:value="${usuario.id}">
+
+                        <div th:replace="~{fragments/admin/componentes :: contenidoConfirmacion(|¿Deseas reactivar a @${usuario.username}?|, null, 'La cuenta podrá iniciar sesión y volverá a aparecer en la comunidad.')}"></div>
+
+                        <div class="modal-alerta__acciones">
+                            <a href="#" class="btn btn--cancelar">Cancelar</a>
+                            <button type="submit" class="btn btn--primario">Reactivar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
         </main>
 
     </body>

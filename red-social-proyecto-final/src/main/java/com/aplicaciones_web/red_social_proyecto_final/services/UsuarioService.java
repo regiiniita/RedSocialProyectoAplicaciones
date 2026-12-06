@@ -69,6 +69,21 @@ public class UsuarioService {
         repositorio.save(usuario);
     }
 
+    /**
+     * Vuelve a activar una cuenta que estaba inactiva.
+     *
+     * @param id identificador del usuario seleccionado
+     * @throws IllegalArgumentException si la cuenta no existe o ya está activa
+     */
+    @Transactional
+    public void reactivar(long id) {
+        var usuario = repositorio.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("El usuario no existe."));
+        if (usuario.isActivo()) throw new IllegalArgumentException("El usuario ya está activo.");
+        usuario.setActivo(true);
+        repositorio.save(usuario);
+    }
+
     /** Crea una cuenta normal con usuario y correo únicos y contraseña con BCrypt. */
     @Transactional
     public RegistroResponse registrar(RegistroRequest solicitud) {
