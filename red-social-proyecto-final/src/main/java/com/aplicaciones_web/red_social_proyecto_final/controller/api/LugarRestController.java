@@ -22,7 +22,7 @@ public class LugarRestController {
      * El Catálogo consulta GET /api/lugares para listar, buscar, filtrar por categoría y ordenar.
      * Se usa GET porque solo se consultan datos. La respuesta JSON incluye la ruta de la foto.
      */
-    @GetMapping(params = "!vista")
+    @GetMapping
     public List<LugarVista> listar(@Valid @ModelAttribute FiltroCatalogo filtro) {
         return lugarService.consultarCatalogo(
                 filtro.getQuery(), filtro.getCategoria(), filtro.getOrden());

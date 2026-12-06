@@ -91,7 +91,7 @@ public class AdminController {
     @GetMapping("/login")
     public String login(Model model) {
         model.addAttribute("loginAdmin", true);
-        return "usuario/login";
+        return "admin/login";
     }
 
     /**
@@ -119,20 +119,6 @@ public class AdminController {
             usuarioService.desactivar(idUsuario, principal.getName());
             // El mensaje se conserva únicamente para la siguiente solicitud.
             redirect.addFlashAttribute("mensaje", "Usuario desactivado correctamente.");
-        } catch (IllegalArgumentException ex) {
-            redirect.addFlashAttribute("error", ex.getMessage());
-        }
-        return "redirect:/admin/usuarios";
-    }
-
-    /**
-     * Procesa la reactivación y redirige al listado para evitar repetir el envío.
-     */
-    @PostMapping("/usuarios/reactivar")
-    public String reactivar(@RequestParam long idUsuario, RedirectAttributes redirect) {
-        try {
-            usuarioService.reactivar(idUsuario);
-            redirect.addFlashAttribute("mensaje", "Usuario reactivado correctamente.");
         } catch (IllegalArgumentException ex) {
             redirect.addFlashAttribute("error", ex.getMessage());
         }

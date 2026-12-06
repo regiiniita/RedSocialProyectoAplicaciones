@@ -17,6 +17,10 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import java.time.Instant;
 import org.springframework.http.HttpMethod;
+import java.util.List;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
  * Define el acceso al panel y el manejo de la sesión del administrador.
@@ -39,12 +43,32 @@ public class SecurityConfig {
     }
 
     /**
+     * Permite que el frontend (otro origen, por ejemplo http://localhost:5500) llame a la API.
+     * Los orígenes se configuran con app.frontend.url, separados por coma.
+     */
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.frontend.url}") List<String> origenes) {
+        var config = new CorsConfiguration();
+        config.setAllowedOrigins(origenes);
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        config.setMaxAge(3600L);
+        var source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/**", config);
+        source.registerCorsConfiguration("/uploads/**", config);
+        return source;
+    }
+
+    /**
      * Configura las rutas publicas, el rol requerido y el inicio y cierre de sesion
      */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         // CSRF permanece habilitado para los formularios del panel; la API usa JWT sin sesión y queda exenta.
         http.csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"));
+        // Aplica la configuración CORS de corsConfigurationSource (necesaria para el frontend separado).
+        http.cors(Customizer.withDefaults());
         // Sin token, con token inválido o vencido, la API responde 401 en JSON en lugar de redirigir al login.
         AuthenticationEntryPoint noAutenticado = (request, response, ex) -> {
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
@@ -58,12 +82,13 @@ public class SecurityConfig {
         http.exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(noAutenticado,
                 request -> request.getRequestURI().startsWith("/api/")));
         http.authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll()
                         .requestMatchers("/api/usuarios/me", "/api/usuarios/me/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/resenas").authenticated()
                         .requestMatchers(HttpMethod.PATCH, "/api/resenas/*").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/resenas/*").authenticated()
                         .requestMatchers("/admin/login", "/styles/**", "/uploads/**", "/images/**", "/img/**").permitAll()
-                        .requestMatchers("/admin", "/admin/**").hasRole("ADMINISTRADOR")
+                        .requestMatchers("/","/admin", "/admin/**").hasRole("ADMINISTRADOR")
                         .anyRequest().permitAll())
                 .formLogin(login -> login.loginPage("/admin/login")
                         .loginProcessingUrl("/admin/login")

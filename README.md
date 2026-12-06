@@ -2,6 +2,14 @@
 
 The Spot es una aplicación para consultar lugares y compartir reseñas. Tiene un sitio para clientes y un panel de administración.
 
+Este repositorio es el **backend**: la API REST (JSON), la base de datos, la seguridad con JWT, las imágenes subidas y el panel de administración (Thymeleaf). El sitio para clientes está en el proyecto aparte **the-spot-frontend** (HTML, CSS y JavaScript con Fetch), que consume esta API.
+
+El backend acepta peticiones del frontend desde los orígenes de `app.frontend.url` (por defecto `http://localhost:5500` y `http://127.0.0.1:5500`). Si el frontend corre en otro puerto, agregar en application-local.properties:
+
+~~~properties
+app.frontend.url=http://localhost:3000
+~~~
+
 ## Qué se necesita
 
 Java 21 o compatible y MySQL 8. Para probar las peticiones de la API se usa Postman. El proyecto ya incluye Maven Wrapper. La primera ejecución necesita internet para descargar las dependencias.
@@ -40,45 +48,22 @@ Java 21 o compatible y MySQL 8. Para probar las peticiones de la API se usa Post
    .\mvnw.cmd spring-boot:run
    ~~~
 
-
-6. Cargar los datos de prueba. Con la aplicación ya arrancada al menos una vez (para que existan las tablas y las cuentas de prueba), abrir ScriptPruebas.sql en MySQL Workbench y ejecutarlo completo una sola vez. Crea categorías, lugares, reseñas, seguimientos y reportes para la demo. Si se ejecuta dos veces, las categorías quedan repetidas y el script marca error; en ese caso, borrar los datos de prueba y volver a ejecutarlo una sola vez.
-
 En IntelliJ también se puede ejecutar la clase RedSocialProyectoFinalApplication. El directorio de trabajo debe ser red-social-proyecto-final para que se lea el archivo de configuración local.
 
 JWT_SECRET se usa para firmar y también para validar el token de las rutas protegidas. Sin esa línea la aplicación no arranca y muestra Could not resolve placeholder 'JWT_SECRET'. El archivo debe llamarse exactamente application-local.properties y estar junto a pom.xml. En Windows, comprobar que no se guardó como application-local.properties.txt.
 
-
-
 ## Cómo revisar el avance
 
-- Entrar a http://localhost:8080/registro y crear una cuenta con un usuario y un correo nuevos.
-- Entrar a http://localhost:8080/login con esa cuenta. Si las credenciales son correctas, se abre Inicio.
-- Entrar a http://localhost:8080/catalogo para probar la búsqueda, la categoría y el orden. Si la base está vacía, entrar al panel, crear una categoría y guardar un lugar con foto. Al volver al catálogo debe aparecer su tarjeta con la imagen.
-- Entrar a http://localhost:8080/perfil/configuracion después de iniciar sesión. El formulario muestra los datos actuales de la cuenta. Al cambiar nombres, apellidos, fecha de nacimiento o género y pulsar Guardar Cambios, la página vuelve a abrirse con el mensaje de cambios guardados y los datos nuevos. Si no hay sesión iniciada, redirige a /login.
+- Entrar a http://localhost:5500/registro.html (frontend) y crear una cuenta con un usuario y un correo nuevos.
+- Entrar a http://localhost:5500/login.html con esa cuenta. Si las credenciales son correctas, se abre Inicio.
+- Entrar a http://localhost:5500/catalogo.html para probar la búsqueda, la categoría y el orden. Si la base está vacía, entrar al panel, crear una categoría y guardar un lugar con foto. Al volver al catálogo debe aparecer su tarjeta con la imagen.
+- Entrar a http://localhost:5500/configuracion.html después de iniciar sesión. El formulario muestra los datos actuales de la cuenta. Al cambiar nombres, apellidos, fecha de nacimiento o género y pulsar Guardar Cambios, aparece el mensaje de cambios guardados con los datos nuevos. Si no hay sesión iniciada, redirige a login.html.
 
 Las cuentas de prueba se crean al arrancar si no existen y está habilitada la carga de datos de prueba.
 
 - Panel en http://localhost:8080/admin/login. Usuario admin y contraseña Admin123!
-- Cliente en http://localhost:8080/login. Usuario regiiniita y contraseña Usuario123!
+- Cliente en http://localhost:5500/login.html (frontend). Usuario regiiniita y contraseña Usuario123!
 - También se crean Yisus0714 (activo) y rams3s (inactivo), con la misma contraseña Usuario123!. Una cuenta inactiva no puede iniciar sesión ni ser seguida.
-
-## Rutas públicas y privadas
-
-Las páginas públicas se pueden abrir sin iniciar sesión. Las privadas mandan a /login si no hay sesión de cliente. El panel de administración tiene su propio inicio de sesión en /admin/login.
-
-| Ruta | Página | Acceso |
-|---|---|---|
-| / | Manda a Inicio si hay sesión, o a Iniciar sesión si no | Pública |
-| /login | Iniciar sesión | Pública |
-| /registro | Crear cuenta | Pública |
-| /catalogo | Catálogo de lugares | Pública |
-| /perfil/{username} | Perfil público de otro usuario | Pública |
-| /inicio | Feed Tu comunidad y Compartir reseña | Privada (cliente) |
-| /perfil | Mi Perfil, editar y eliminar mis reseñas | Privada (cliente) |
-| /perfil/configuracion | Configuración de la cuenta | Privada (cliente) |
-| /admin/** | Panel de administración | Privada (administrador) |
-
-En la API, las rutas que crean, modifican o borran datos del usuario necesitan el token JWT: /api/usuarios/me/**, POST /api/resenas, PATCH /api/resenas/{id} y DELETE /api/resenas/{id}. Las consultas (GET) son públicas.
 
 ## Peticiones para Postman
 
@@ -181,11 +166,11 @@ Para agregar un módulo o guardar cambios en la colección: crear una carpeta po
 
 Cada petición corresponde a una acción del sitio. Los datos de entrada se validan con Bean Validation y las respuestas se devuelven con DTOs. El inicio de sesión ya genera el JWT.
 
-El token ya se valida en las rutas /api/usuarios/me/**, POST /api/resenas, PATCH /api/resenas/{id} y DELETE /api/resenas/{id}, y sin token responden 401. Los errores de la API ya se unifican en JSON con @RestControllerAdvice.
+El token ya se valida en las rutas /api/usuarios/me/** y en POST /api/resenas, y sin token responden 401. Los errores de la API ya se unifican en JSON con @RestControllerAdvice.
 
 El avance pide integrar el código en main y entregar una colección de Postman en JSON, organizada por módulo, con variables para la dirección del servidor y el token.
 
-La colección entregada está en postman/ y tiene los módulos Registro y acceso, Perfil y configuración, Catálogo, Seguimiento y Reseñas, y las variables baseUrl, token y lugarId están en el entorno The Spot.
+La colección entregada está en postman/ y tiene los módulos Registro y acceso, Perfil y configuración, Seguimiento y Reseñas, y las variables baseUrl, token y lugarId están en el entorno The Spot.
 
 ## Tecnologías utilizadas
 

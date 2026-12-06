@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Spot - Panel de administración</title>
+
+    <link rel="stylesheet" th:href="@{/styles/variables.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/auth.css}">
+</head>
+<body class="auth-page">
+
+<!-- Logo Superior Izquierdo -->
+<a th:href="@{/admin/login}" class="auth-logo">
+    <img th:src="@{/uploads/logo.png}" alt="TheSpot" class="auth-logo__img">
+</a>
+
+<!-- Contenedor Principal Split Screen -->
+<main class="auth-container">
+
+    <!-- Formulario Izquierdo: Iniciar Sesión del administrador -->
+    <section class="auth-card auth-card--login">
+        <h1 class="auth-title">Iniciar Sesión</h1>
+
+        <!-- Spring Security procesa este formulario (formLogin) y agrega el token CSRF. -->
+        <form th:action="@{/admin/login}" method="post" class="auth-form">
+            <div th:if="${param.error != null}" class="texto-error" style="text-align: center;">
+                Usuario o contraseña incorrectos, o cuenta sin acceso al panel.
+            </div>
+
+            <p th:if="${param.logout}" role="status">Has cerrado sesión correctamente.</p>
+
+            <div class="grupo-form">
+                <input type="text" id="username" name="username" autocomplete="username" aria-label="Usuario" class="campo campo--rosa auth-input" placeholder="Usuario" required autofocus>
+            </div>
+
+            <div class="grupo-form">
+                <input type="password" id="password" name="password" autocomplete="current-password" aria-label="Contraseña" class="campo campo--rosa auth-input" placeholder="Contraseña" required>
+            </div>
+
+            <button type="submit" class="btn auth-btn-submit">
+                Iniciar Sesión
+            </button>
+        </form>
+    </section>
+
+    <!-- Panel Derecho Curvo -->
+    <section class="auth-card auth-card--welcome">
+        <div class="welcome-content">
+            <h2 class="welcome-title">Panel de administración</h2>
+            <p class="welcome-text">
+                Acceso exclusivo para administradores de The Spot.
+            </p>
+        </div>
+    </section>
+
+</main>
+
+</body>
+</html>
