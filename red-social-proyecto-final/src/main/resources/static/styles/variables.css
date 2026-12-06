@@ -13,7 +13,7 @@
 
   /* Eliminar / desactivar */
   --color-peligro-fondo: #FACFCF;   /* botón eliminar / desactivar */
-  --color-peligro-texto: #FF383C;   /* texto de botón y avisos "no se puede revertir" */
+  --color-peligro-texto: #9A2018;  /* texto de botón y avisos "no se puede revertir" */
 
   /* Texto */
   --color-titulo: var(--color-primario);   /* h1 */
