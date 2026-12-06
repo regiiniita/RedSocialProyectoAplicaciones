@@ -57,6 +57,24 @@ Las cuentas de prueba se crean al arrancar si no existen y está habilitada la c
 - Cliente en http://localhost:8080/login. Usuario regiiniita y contraseña Usuario123!
 - También se crean Yisus0714 (activo) y rams3s (inactivo), con la misma contraseña Usuario123!. Una cuenta inactiva no puede iniciar sesión ni ser seguida.
 
+## Rutas públicas y privadas
+
+Las páginas públicas se pueden abrir sin iniciar sesión. Las privadas mandan a /login si no hay sesión de cliente. El panel de administración tiene su propio inicio de sesión en /admin/login.
+
+| Ruta | Página | Acceso |
+|---|---|---|
+| / | Manda a Inicio si hay sesión, o a Iniciar sesión si no | Pública |
+| /login | Iniciar sesión | Pública |
+| /registro | Crear cuenta | Pública |
+| /catalogo | Catálogo de lugares | Pública |
+| /perfil/{username} | Perfil público de otro usuario | Pública |
+| /inicio | Feed Tu comunidad y Compartir reseña | Privada (cliente) |
+| /perfil | Mi Perfil, editar y eliminar mis reseñas | Privada (cliente) |
+| /perfil/configuracion | Configuración de la cuenta | Privada (cliente) |
+| /admin/** | Panel de administración | Privada (administrador) |
+
+En la API, las rutas que crean, modifican o borran datos del usuario necesitan el token JWT: /api/usuarios/me/**, POST /api/resenas, PATCH /api/resenas/{id} y DELETE /api/resenas/{id}. Las consultas (GET) son públicas.
+
 ## Peticiones para Postman
 
 Usar http://localhost:8080 como dirección del servidor.

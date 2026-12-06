@@ -63,7 +63,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/api/resenas/*").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/resenas/*").authenticated()
                         .requestMatchers("/admin/login", "/styles/**", "/uploads/**", "/images/**", "/img/**").permitAll()
-                        .requestMatchers("/","/admin", "/admin/**").hasRole("ADMINISTRADOR")
+                        .requestMatchers("/admin", "/admin/**").hasRole("ADMINISTRADOR")
                         .anyRequest().permitAll())
                 .formLogin(login -> login.loginPage("/admin/login")
                         .loginProcessingUrl("/admin/login")

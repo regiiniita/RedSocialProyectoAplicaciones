@@ -49,6 +49,12 @@ public class UsuarioController {
     @Autowired
     private JwtDecoder jwtDecoder;
 
+    /** La raíz manda a Inicio si hay sesión de cliente, o al login si no la hay. */
+    @GetMapping("/")
+    public String raiz(HttpSession sesion) {
+        return usernameDeSesion(sesion) != null ? "redirect:/inicio" : "redirect:/login";
+    }
+
     /** Indica a la plantilla compartida que debe mostrar el acceso del cliente. */
     @GetMapping("/login")
     public String login(Model model) {
