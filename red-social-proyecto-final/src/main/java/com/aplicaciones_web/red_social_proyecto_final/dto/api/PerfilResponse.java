@@ -8,6 +8,7 @@ import lombok.Data;
 /**
  * Datos del encabezado de Mi Perfil y del Perfil público.
  * En el perfil público, email, fechaNacimiento y genero van en null y no aparecen en el JSON.
+ * fotoPerfil y biografia son públicos; no aparecen si la persona no los ha puesto.
  */
 @Data
 @AllArgsConstructor
@@ -21,6 +22,8 @@ public class PerfilResponse {
     private String email;
     private LocalDate fechaNacimiento;
     private String genero;
+    private String fotoPerfil;
+    private String biografia;
     private int totalResenas;
     private long totalSeguidores;
     private long totalSeguidos;

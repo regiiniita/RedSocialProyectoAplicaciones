@@ -17,6 +17,7 @@ import Dominio.Excepciones.ReglaNegocioException;
 import com.aplicaciones_web.red_social_proyecto_final.dto.api.ActualizarPerfilRequest;
 import com.aplicaciones_web.red_social_proyecto_final.dto.api.PerfilResponse;
 import com.aplicaciones_web.red_social_proyecto_final.repository.SeguimientoRepository;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Contiene las consultas y las reglas para desactivar cuentas de usuario.
@@ -27,6 +28,7 @@ public class UsuarioService {
     private final UsuarioRepository repositorio;
     private final PasswordEncoder passwordEncoder;
     private final SeguimientoRepository seguimientos;
+    private final CloudinaryService cloudinary;
     /**
      * Busca coincidencias en el nombre, usuario o correo.
      *
@@ -39,7 +41,7 @@ public class UsuarioService {
         var usuarios = filtro.isEmpty()
                 ? repositorio.findAllByOrderByIdAsc()
                 : repositorio.findByNombreContainingIgnoreCaseOrUsernameContainingIgnoreCaseOrEmailContainingIgnoreCaseOrderByIdAsc(
-                        filtro, filtro, filtro);
+                filtro, filtro, filtro);
         return usuarios.stream()
                 .map(u -> new UsuarioVista(u.getId(), u.getNombre(), u.getUsername(), u.getEmail(),
                         u.getTotalResenas(), u.isActivo() ? "Activo" : "Inactivo", u.esAdministrador())).toList();
@@ -127,7 +129,46 @@ public class UsuarioService {
         if (solicitud.getApellidos() != null) cuenta.setApellidos(solicitud.getApellidos().strip());
         if (solicitud.getFechaNacimiento() != null) cuenta.setFechaNacimiento(solicitud.getFechaNacimiento());
         if (solicitud.getGenero() != null) cuenta.setGenero(solicitud.getGenero());
+        if (solicitud.getBiografia() != null) {
+            String bio = solicitud.getBiografia().strip();
+            // Una biografía vacía borra la que había.
+            cuenta.setBiografia(bio.isEmpty() ? null : bio);
+        }
         return aPerfil(repositorio.save(cuenta), true);
+    }
+
+    /**
+     * Sube la foto de perfil a Cloudinary y borra la anterior.
+     *
+     * @throws ReglaNegocioException si el archivo no es PNG/JPG/WebP, pesa más de 10 MB o no se pudo subir
+     */
+    @Transactional
+    public PerfilResponse actualizarFoto(String username, MultipartFile archivo) {
+        CuentaUsuario cuenta = buscarActivo(username);
+        CloudinaryService.ImagenSubida nueva;
+        try {
+            nueva = cloudinary.subir(archivo, "perfiles");
+        } catch (IllegalArgumentException ex) {
+            throw new ReglaNegocioException(ex.getMessage());
+        }
+        String anterior = cuenta.getFotoPerfilPublicId();
+        cuenta.setFotoPerfil(nueva.url());
+        cuenta.setFotoPerfilPublicId(nueva.publicId());
+        CuentaUsuario guardada = repositorio.save(cuenta);
+        cloudinary.borrar(anterior);
+        return aPerfil(guardada, true);
+    }
+
+    /** Quita la foto de perfil (el avatar vuelve al predeterminado). */
+    @Transactional
+    public PerfilResponse quitarFoto(String username) {
+        CuentaUsuario cuenta = buscarActivo(username);
+        String anterior = cuenta.getFotoPerfilPublicId();
+        cuenta.setFotoPerfil(null);
+        cuenta.setFotoPerfilPublicId(null);
+        CuentaUsuario guardada = repositorio.save(cuenta);
+        cloudinary.borrar(anterior);
+        return aPerfil(guardada, true);
     }
 
     private CuentaUsuario buscarActivo(String username) {
@@ -145,6 +186,8 @@ public class UsuarioService {
                 propio ? u.getEmail() : null,
                 propio ? u.getFechaNacimiento() : null,
                 propio ? u.getGenero() : null,
+                u.getFotoPerfil(),
+                u.getBiografia(),
                 u.getTotalResenas(),
                 seguimientos.contarSeguidores(u.getId()),
                 seguimientos.contarSeguidos(u.getId()));

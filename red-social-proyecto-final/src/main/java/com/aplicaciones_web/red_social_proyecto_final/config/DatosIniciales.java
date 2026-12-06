@@ -43,12 +43,12 @@ public class DatosIniciales implements ApplicationRunner {
 
 
     private void crearSiNoExiste(String nombre, String username, String email,
-                                String password, String rol, boolean activo, int totalResenas) {
+                                 String password, String rol, boolean activo, int totalResenas) {
         // No cambia contraseñas ni reactiva cuentas al reiniciar la aplicación.
         if (usuarios.findByUsernameIgnoreCase(username).isEmpty()) {
             usuarios.save(new CuentaUsuario(null, nombre, username, email,
                     encoder.encode(password), rol, activo, totalResenas,
-                    null, null, null));
+                    null, null, null, null, null, null));
         }
     }
 }

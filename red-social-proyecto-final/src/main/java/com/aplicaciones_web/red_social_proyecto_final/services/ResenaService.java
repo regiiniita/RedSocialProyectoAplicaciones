@@ -22,6 +22,7 @@ import com.aplicaciones_web.red_social_proyecto_final.model.CuentaUsuario;
 import com.aplicaciones_web.red_social_proyecto_final.repository.LugarRepository;
 import com.aplicaciones_web.red_social_proyecto_final.repository.UsuarioRepository;
 import java.time.LocalDate;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.List;
 
@@ -100,12 +101,17 @@ public class ResenaService {
      * y se suma al contador de reseñas de su autor.
      *
      * @throws RecursoNoEncontradoException si el usuario o el lugar no existen
+     * @throws ReglaNegocioException si el usuario ya tiene una reseña en ese lugar
      */
     @Transactional
     public ResenaResponse publicar(String username, CrearResenaRequest solicitud) {
         CuentaUsuario autor = buscarUsuarioActivo(username);
         var lugar = lugares.findById(solicitud.getLugarId())
                 .orElseThrow(() -> new RecursoNoEncontradoException("El lugar no existe"));
+        // Regla: solo una reseña por persona en cada lugar (editarla sí está permitido).
+        if (repositorio.existsByAutorAndLugar(autor, lugar)) {
+            throw new ReglaNegocioException("Ya dejaste una reseña en este lugar; edítala");
+        }
 
         Resena resena = new Resena();
         resena.setFecha(LocalDate.now());
@@ -114,7 +120,13 @@ public class ResenaService {
         resena.setCalificacion(solicitud.getCalificacion());
         resena.setTexto(solicitud.getTexto().strip());
         resena.setEstado(EstadoResenia.PUBLICADA);
-        Resena guardada = repositorio.save(resena);
+        Resena guardada;
+        try {
+            guardada = repositorio.save(resena);
+        } catch (DataIntegrityViolationException ex) {
+            // Respaldo: si dos peticiones llegan a la vez, la restricción única lo detiene.
+            throw new ReglaNegocioException("Ya dejaste una reseña en este lugar; edítala");
+        }
 
         autor.setTotalResenas(autor.getTotalResenas() + 1);
         usuarios.save(autor);

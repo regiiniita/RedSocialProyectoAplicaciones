@@ -19,7 +19,6 @@ INSERT INTO lugares (nombre, categoria_id, direccion, descripcion, imagen) VALUE
 INSERT INTO resenas (fecha, autor_id, lugar_id, calificacion, texto, imagen, estado) VALUES
 (CURDATE(),                   (SELECT id FROM usuarios WHERE username = 'regiiniita'), (SELECT id FROM lugares WHERE nombre = 'Tacos El Güero'), 5, 'Los mejores tacos de asada, la salsa de la casa está buenísima.', NULL, 'PUBLICADA'),
 (CURDATE(),                   (SELECT id FROM usuarios WHERE username = 'Yisus0714'),  (SELECT id FROM lugares WHERE nombre = 'Tacos El Güero'), 4, 'Muy buenos y rápidos. En la noche se llena.', NULL, 'PUBLICADA'),
-(CURDATE() - INTERVAL 10 DAY, (SELECT id FROM usuarios WHERE username = 'regiiniita'), (SELECT id FROM lugares WHERE nombre = 'Tacos El Güero'), 4, 'Buen sabor, aunque el lugar es pequeño.', NULL, 'PUBLICADA'),
 (CURDATE(),                   (SELECT id FROM usuarios WHERE username = 'Yisus0714'),  (SELECT id FROM lugares WHERE nombre = 'Mariscos La Ballena'), 5, 'El aguachile negro es espectacular.', NULL, 'PUBLICADA'),
 (CURDATE() - INTERVAL 20 DAY, (SELECT id FROM usuarios WHERE username = 'regiiniita'), (SELECT id FROM lugares WHERE nombre = 'Mariscos La Ballena'), 4, 'Buenas porciones, un poco caro.', NULL, 'PUBLICADA'),
 (CURDATE(),                   (SELECT id FROM usuarios WHERE username = 'regiiniita'), (SELECT id FROM lugares WHERE nombre = 'Café Desierto'), 5, 'Ideal para estudiar, buen wifi y el latte muy rico.', NULL, 'PUBLICADA'),

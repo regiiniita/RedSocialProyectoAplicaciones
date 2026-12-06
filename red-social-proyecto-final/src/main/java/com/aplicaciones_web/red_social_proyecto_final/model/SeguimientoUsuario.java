@@ -1,4 +1,5 @@
 package com.aplicaciones_web.red_social_proyecto_final.model;
+import Dominio.Excepciones.ReglaNegocioException;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -27,4 +28,32 @@ public class SeguimientoUsuario {
 
     @Column(name = "fecha_seguimiento", nullable = false)
     private LocalDateTime fechaSeguimiento = LocalDateTime.now();
+
+    /** Crea el seguimiento validando la regla: un usuario no puede seguirse a sí mismo. */
+    public SeguimientoUsuario(CuentaUsuario seguidor, CuentaUsuario seguido) {
+        validarRelacion(seguidor, seguido);
+        this.seguidor = seguidor;
+        this.seguido = seguido;
+    }
+
+    public void setSeguidor(CuentaUsuario seguidor) {
+        validarRelacion(seguidor, this.seguido);
+        this.seguidor = seguidor;
+    }
+
+    public void setSeguido(CuentaUsuario seguido) {
+        validarRelacion(this.seguidor, seguido);
+        this.seguido = seguido;
+    }
+
+    private static void validarRelacion(CuentaUsuario seguidor, CuentaUsuario seguido) {
+        if (seguidor == null || seguido == null) {
+            return; // al asignar uno por uno, el otro puede seguir vacío
+        }
+        boolean mismo = seguidor == seguido
+                || (seguidor.getId() != null && seguidor.getId().equals(seguido.getId()));
+        if (mismo) {
+            throw new ReglaNegocioException("Un usuario no puede seguirse a si mismo");
+        }
+    }
 }

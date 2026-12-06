@@ -1,5 +1,4 @@
 package com.aplicaciones_web.red_social_proyecto_final.services;
-import Dominio.Excepciones.ReglaNegocioException;
 import Dominio.Excepciones.RecursoNoEncontradoException;
 import com.aplicaciones_web.red_social_proyecto_final.dto.api.UsuarioSeguidoResponse;
 import com.aplicaciones_web.red_social_proyecto_final.model.CuentaUsuario;
@@ -37,15 +36,11 @@ public class SeguimientoService {
     public void seguir(String usernameActual, String usernameSeguido) {
         CuentaUsuario seguidor = buscarActivo(usernameActual);
         CuentaUsuario seguido = buscarActivo(usernameSeguido);
-        if (seguidor.getId().equals(seguido.getId())) {
-            throw new ReglaNegocioException("Un usuario no puede seguirse a si mismo");
-        }
+        // El constructor de la entidad valida que no sea la misma persona (422).
+        SeguimientoUsuario nuevo = new SeguimientoUsuario(seguidor, seguido);
         if (seguimientos.existsBySeguidorIdAndSeguidoId(seguidor.getId(), seguido.getId())) {
             return;
         }
-        SeguimientoUsuario nuevo = new SeguimientoUsuario();
-        nuevo.setSeguidor(seguidor);
-        nuevo.setSeguido(seguido);
         seguimientos.save(nuevo);
     }
 

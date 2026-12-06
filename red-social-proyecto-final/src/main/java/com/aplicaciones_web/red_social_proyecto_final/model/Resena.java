@@ -6,12 +6,14 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
+import Dominio.Excepciones.ReglaNegocioException;
 
 import java.time.LocalDate;
 
 /** Reseña almacenada en la tabla resenas. */
 @Entity
-@Table(name = "resenas")
+@Table(name = "resenas", uniqueConstraints = @UniqueConstraint(
+        name = "uk_resena_autor_lugar", columnNames = {"autor_id", "lugar_id"}))
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -45,4 +47,16 @@ public class Resena {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private EstadoResenia estado;
+
+    public static final int CALIFICACION_MINIMA = 1;
+    public static final int CALIFICACION_MAXIMA = 5;
+
+    /** Regla: la calificación es un entero de 1 a 5. */
+    public void setCalificacion(int calificacion) {
+        if (calificacion < CALIFICACION_MINIMA || calificacion > CALIFICACION_MAXIMA) {
+            throw new ReglaNegocioException("La calificación debe ser un entero entre "
+                    + CALIFICACION_MINIMA + " y " + CALIFICACION_MAXIMA + ".");
+        }
+        this.calificacion = calificacion;
+    }
 }

@@ -12,6 +12,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import com.aplicaciones_web.red_social_proyecto_final.model.CuentaUsuario;
 
 /** Consulta y guarda las reseñas que modera el administrador. */
 @Repository
@@ -29,6 +30,9 @@ public interface ResenaRepository extends JpaRepository<Resena, Long> {
     /** Saca la calificación promedio enre todas las reseñas.  */
     @Query("select avg(r.calificacion) from Resena r where r.estado <> Dominio.EstadoResenia.OCULTA")
     Double promedioCalificacion();
+
+    /** Indica si el autor ya tiene una reseña (en cualquier estado) en ese lugar. */
+    boolean existsByAutorAndLugar(CuentaUsuario autor, Lugar lugar);
 
     /** Reseñas de un lugar. */
     List<Resena> findByLugar(Lugar lugar);

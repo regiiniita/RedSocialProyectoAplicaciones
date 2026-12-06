@@ -53,4 +53,16 @@ public class CuentaUsuario {
 
     @Column(length = 20)
     private String genero;
+
+    /** URL pública (Cloudinary) de la foto de perfil; null si no ha subido una. */
+    @Column(name = "foto_perfil", length = 255)
+    private String fotoPerfil;
+
+    /** Identificador en Cloudinary para poder borrar la foto anterior al cambiarla. */
+    @ToString.Exclude
+    @Column(name = "foto_perfil_public_id", length = 255)
+    private String fotoPerfilPublicId;
+
+    @Column(length = 160)
+    private String biografia;
 }

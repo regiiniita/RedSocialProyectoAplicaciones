@@ -28,4 +28,7 @@ public class ActualizarPerfilRequest {
 
     @Pattern(regexp = "Femenino|Masculino|Otro", message = "El género debe ser Femenino, Masculino u Otro")
     private String genero;
+
+    @Size(max = 160, message = "La biografía no puede pasar de 160 caracteres")
+    private String biografia;
 }
