@@ -1,515 +1,1112 @@
 {
-	"info": {
-		"_postman_id": "b0262261-ea40-44d0-81fc-8839edffd241",
-		"name": "The Spot API",
-		"description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
-		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "57855888",
-		"_collection_link": "https://go.postman.co/collection/57855888-b0262261-ea40-44d0-81fc-8839edffd241?source=collection_link"
-	},
-	"item": [
-		{
-			"name": "The Spot API",
-			"item": [
-				{
-					"name": "Perfil y configuración",
-					"item": [
-						{
-							"name": "Mi Perfil",
-							"request": {
-								"method": "GET",
-								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/api/usuarios/me",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"api",
-										"usuarios",
-										"me"
-									]
-								}
-							},
-							"response": []
-						},
-						{
-							"name": "Guardar cambios",
-							"request": {
-								"method": "PATCH",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\r\n  \"nombres\": \"Regina\",\r\n  \"apellidos\": \"Jiménez Meneses\",\r\n  \"fechaNacimiento\": \"2006-03-09\",\r\n  \"genero\": \"Femenino\"\r\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "{{baseUrl}}/api/usuarios/me",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"api",
-										"usuarios",
-										"me"
-									]
-								}
-							},
-							"response": []
-						},
-						{
-							"name": "Perfil público",
-							"request": {
-								"auth": {
-									"type": "noauth"
-								},
-								"method": "GET",
-								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/api/usuarios/Yisus0714",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"api",
-										"usuarios",
-										"Yisus0714"
-									]
-								}
-							},
-							"response": []
-						}
-					]
-				},
-				{
-					"name": "Registro y acceso",
-					"item": [
-						{
-							"name": "Registrar usuario",
-							"request": {
-								"auth": {
-									"type": "noauth"
-								},
-								"method": "POST",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n  \"username\": \"usuarionuevo\",\n  \"email\": \"usuarionuevo@correo.com\",\n  \"password\": \"Clave123!\"\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "{{baseUrl}}/api/usuarios",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"api",
-										"usuarios"
-									]
-								},
-								"description": "Pantalla de Registro. Crea una cuenta. Público. 201 con id, username y email."
-							},
-							"response": []
-						},
-						{
-							"name": "Iniciar Sesión",
-							"event": [
-								{
-									"listen": "test",
-									"script": {
-										"type": "text/javascript",
-										"exec": [
-											"pm.environment.set(\"token\", pm.response.json().token);"
-										]
-									}
-								}
-							],
-							"request": {
-								"method": "POST",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\r\n  \"username\": \"regiiniita\",\r\n  \"password\": \"Usuario123!\"\r\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "{{baseUrl}}/api/sesiones",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"api",
-										"sesiones"
-									]
-								},
-								"auth": {
-									"type": "noauth"
-								}
-							},
-							"response": []
-						}
-					]
-				},
-				{
-					"name": "Seguimiento",
-					"item": [
-						{
-							"name": "Listar seguidores",
-							"request": {
-								"auth": {
-									"type": "noauth"
-								},
-								"method": "GET",
-								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/api/usuarios/Yisus0714/seguidores",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"api",
-										"usuarios",
-										"Yisus0714",
-										"seguidores"
-									]
-								},
-								"description": "Pestaña Seguidores de Mi Perfil y Perfil público. Devuelve los usuarios activos que siguen a {username}. Público: no necesita token. 200 con la lista."
-							},
-							"response": [],
-							"event": [
-								{
-									"listen": "test",
-									"script": {
-										"type": "text/javascript",
-										"exec": [
-											"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-											"pm.test(\"Devuelve una lista\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
-										]
-									}
-								}
-							]
-						},
-						{
-							"name": "Listar seguidos",
-							"request": {
-								"method": "GET",
-								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/api/usuarios/regiiniita/seguidos",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"api",
-										"usuarios",
-										"regiiniita",
-										"seguidos"
-									]
-								},
-								"auth": {
-									"type": "noauth"
-								},
-								"description": "Devuelve los usuarios que sigue {username}. Es público: no necesita token. 200 con la lista."
-							},
-							"response": [],
-							"event": [
-								{
-									"listen": "test",
-									"script": {
-										"type": "text/javascript",
-										"exec": [
-											"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-											"pm.test(\"Devuelve una lista\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
-										]
-									}
-								}
-							]
-						},
-						{
-							"name": "Seguir usuario",
-							"request": {
-								"method": "PUT",
-								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/api/usuarios/me/seguidos/Yisus0714",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"api",
-										"usuarios",
-										"me",
-										"seguidos",
-										"Yisus0714"
-									]
-								},
-								"description": "El usuario del token empieza a seguir a {username}. Necesita haber iniciado sesión. 204 sin cuerpo; repetirla no da error."
-							},
-							"response": [],
-							"event": [
-								{
-									"listen": "test",
-									"script": {
-										"type": "text/javascript",
-										"exec": [
-											"pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
-										]
-									}
-								}
-							]
-						},
-						{
-							"name": "Dejar de seguir usuario",
-							"request": {
-								"method": "DELETE",
-								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/api/usuarios/me/seguidos/Yisus0714",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"api",
-										"usuarios",
-										"me",
-										"seguidos",
-										"Yisus0714"
-									]
-								},
-								"description": "El usuario del token deja de seguir a {username}. Necesita haber iniciado sesión. 204 sin cuerpo."
-							},
-							"response": [],
-							"event": [
-								{
-									"listen": "test",
-									"script": {
-										"type": "text/javascript",
-										"exec": [
-											"pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
-										]
-									}
-								}
-							]
-						}
-					]
-				},
-				{
-					"name": "Reseñas",
-					"item": [
-						{
-							"name": "Feed Tu comunidad",
-							"request": {
-								"auth": {
-									"type": "noauth"
-								},
-								"method": "GET",
-								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/api/resenas?seguidoPor=regiiniita",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"api",
-										"resenas"
-									],
-									"query": [
-										{
-											"key": "seguidoPor",
-											"value": "regiiniita"
-										}
-									]
-								},
-								"description": "Feed Tu comunidad: reseñas de los usuarios que sigue {seguidoPor}, de la más reciente a la más antigua. Público. 200 con la lista."
-							},
-							"response": [],
-							"event": [
-								{
-									"listen": "test",
-									"script": {
-										"type": "text/javascript",
-										"exec": [
-											"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-											"pm.test(\"Devuelve una lista\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
-											"pm.test(\"Ninguna reseña es de quien consulta\", () => pm.response.json().forEach(r => pm.expect(r.autor.username).to.not.eql(\"regiiniita\")));"
-										]
-									}
-								}
-							]
-						},
-						{
-							"name": "Reseñas de un perfil",
-							"request": {
-								"auth": {
-									"type": "noauth"
-								},
-								"method": "GET",
-								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/api/resenas?autor=Yisus0714",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"api",
-										"resenas"
-									],
-									"query": [
-										{
-											"key": "autor",
-											"value": "Yisus0714"
-										}
-									]
-								},
-								"description": "Pestaña Reseñas de Mi Perfil y Perfil público: reseñas escritas por {autor}. Público. 200 con la lista."
-							},
-							"response": [],
-							"event": [
-								{
-									"listen": "test",
-									"script": {
-										"type": "text/javascript",
-										"exec": [
-											"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-											"pm.test(\"Devuelve una lista\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
-											"pm.test(\"Todas son del autor\", () => pm.response.json().forEach(r => pm.expect(r.autor.username).to.eql(\"Yisus0714\")));"
-										]
-									}
-								}
-							]
-						},
-						{
-							"name": "Compartir reseña",
-							"request": {
-								"method": "POST",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n  \"lugarId\": {{lugarId}},\n  \"calificacion\": 5,\n  \"texto\": \"Muy buen lugar, lo recomiendo.\"\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "{{baseUrl}}/api/resenas",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"api",
-										"resenas"
-									]
-								},
-								"description": "Botón Publicar de Compartir reseña. El autor es el usuario del token. Necesita token. 201 con la reseña creada."
-							},
-							"response": [],
-							"event": [
-								{
-									"listen": "test",
-									"script": {
-										"type": "text/javascript",
-										"exec": [
-											"pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
-											"pm.test(\"Trae id y lugar\", () => { const r = pm.response.json(); pm.expect(r.id).to.be.a(\"number\"); pm.expect(r.lugar.id).to.eql(Number(pm.environment.get(\"lugarId\"))); });"
-										]
-									}
-								}
-							]
-						},
-						{
-							"name": "Compartir reseña inválida",
-							"request": {
-								"method": "POST",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n  \"calificacion\": 9,\n  \"texto\": \"\"\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "{{baseUrl}}/api/resenas",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"api",
-										"resenas"
-									]
-								},
-								"description": "Ejemplo de validación: faltan datos y la calificación pasa de 5. 400 con el mensaje de cada campo."
-							},
-							"response": [],
-							"event": [
-								{
-									"listen": "test",
-									"script": {
-										"type": "text/javascript",
-										"exec": [
-											"pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
-											"pm.test(\"Indica los campos\", () => pm.expect(pm.response.json().campos).to.have.keys(\"lugarId\",\"calificacion\",\"texto\"));"
-										]
-									}
-								}
-							]
-						}
-					]
-				},
-				{
-					"name": "Catálogo",
-					"item": [
-						{
-							"name": "Listar lugares",
-							"request": {
-								"auth": {
-									"type": "noauth"
-								},
-								"method": "GET",
-								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/api/lugares",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"api",
-										"lugares"
-									]
-								},
-								"description": "Pantalla Catálogo. Lista los lugares; acepta query, categoria y orden. Público. 200 con la lista."
-							},
-							"response": []
-						}
-					]
-				}
-			]
-		}
-	],
-	"auth": {
-		"type": "bearer",
-		"bearer": [
-			{
-				"key": "token",
-				"value": "{{token}}",
-				"type": "string"
-			}
-		]
-	}
+    "info": {
+        "_postman_id": "b0262261-ea40-44d0-81fc-8839edffd241",
+        "name": "The Spot API",
+        "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "_exporter_id": "57855888",
+        "_collection_link": "https://go.postman.co/collection/57855888-b0262261-ea40-44d0-81fc-8839edffd241?source=collection_link"
+    },
+    "item": [
+        {
+            "name": "The Spot API",
+            "item": [
+                {
+                    "name": "Perfil y configuración",
+                    "item": [
+                        {
+                            "name": "Mi Perfil",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/usuarios/me",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "usuarios",
+                                        "me"
+                                    ]
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Guardar cambios",
+                            "request": {
+                                "method": "PATCH",
+                                "header": [],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"nombres\": \"Regina\",\n  \"apellidos\": \"Jiménez Meneses\",\n  \"fechaNacimiento\": \"2006-03-09\",\n  \"genero\": \"Femenino\",\n  \"biografia\": \"Me encanta descubrir cafés y tacos nuevos.\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/usuarios/me",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "usuarios",
+                                        "me"
+                                    ]
+                                }
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                                            "pm.test(\"Guarda la biografía\", () => pm.expect(pm.response.json().biografia).to.eql(\"Me encanta descubrir cafés y tacos nuevos.\"));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Perfil público",
+                            "request": {
+                                "auth": {
+                                    "type": "noauth"
+                                },
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/usuarios/Yisus0714",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "usuarios",
+                                        "Yisus0714"
+                                    ]
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Guardar biografía demasiado larga (400)",
+                            "request": {
+                                "method": "PATCH",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/usuarios/me",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "usuarios",
+                                        "me"
+                                    ]
+                                },
+                                "description": "Validación: la biografía admite máximo 160 caracteres. 400.",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"biografia\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                                            "pm.test(\"Indica el campo biografia\", () => pm.expect(pm.response.json().campos).to.have.property(\"biografia\"));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Subir foto de perfil",
+                            "request": {
+                                "method": "PUT",
+                                "header": [],
+                                "body": {
+                                    "mode": "formdata",
+                                    "formdata": [
+                                        {
+                                            "key": "imagen",
+                                            "type": "file",
+                                            "src": []
+                                        }
+                                    ]
+                                },
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/usuarios/me/foto",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "usuarios",
+                                        "me",
+                                        "foto"
+                                    ]
+                                },
+                                "description": "Botón Cambiar foto de Configuración. Campo \"imagen\" (PNG, JPG o WebP, máximo 10 MB). Selecciona un archivo en Body > form-data. Requiere Cloudinary configurado. 200 con el perfil y fotoPerfil."
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                                            "pm.test(\"Trae fotoPerfil\", () => pm.expect(pm.response.json().fotoPerfil).to.be.a(\"string\"));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Quitar foto de perfil",
+                            "request": {
+                                "method": "DELETE",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/usuarios/me/foto",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "usuarios",
+                                        "me",
+                                        "foto"
+                                    ]
+                                },
+                                "description": "Quita la foto de perfil. Requiere token. 200 con el perfil sin fotoPerfil."
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                                            "pm.test(\"Ya no trae fotoPerfil\", () => pm.expect(pm.response.json()).to.not.have.property(\"fotoPerfil\"));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "Registro y acceso",
+                    "item": [
+                        {
+                            "name": "Registrar usuario",
+                            "request": {
+                                "auth": {
+                                    "type": "noauth"
+                                },
+                                "method": "POST",
+                                "header": [],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"username\": \"usuarionuevo\",\n  \"email\": \"usuarionuevo@correo.com\",\n  \"password\": \"Clave123!\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/usuarios",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "usuarios"
+                                    ]
+                                },
+                                "description": "Pantalla de Registro. Crea una cuenta. Público. 201 con id, username y email."
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Iniciar Sesión",
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.environment.set(\"token\", pm.response.json().token);"
+                                        ]
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "POST",
+                                "header": [],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\r\n  \"username\": \"regiiniita\",\r\n  \"password\": \"Usuario123!\"\r\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/sesiones",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "sesiones"
+                                    ]
+                                },
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "response": []
+                        }
+                    ]
+                },
+                {
+                    "name": "Seguimiento",
+                    "item": [
+                        {
+                            "name": "Listar seguidores",
+                            "request": {
+                                "auth": {
+                                    "type": "noauth"
+                                },
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/usuarios/Yisus0714/seguidores",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "usuarios",
+                                        "Yisus0714",
+                                        "seguidores"
+                                    ]
+                                },
+                                "description": "Pestaña Seguidores de Mi Perfil y Perfil público. Devuelve los usuarios activos que siguen a {username}. Público: no necesita token. 200 con la lista."
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                                            "pm.test(\"Devuelve una lista\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Listar seguidos",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/usuarios/regiiniita/seguidos",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "usuarios",
+                                        "regiiniita",
+                                        "seguidos"
+                                    ]
+                                },
+                                "auth": {
+                                    "type": "noauth"
+                                },
+                                "description": "Devuelve los usuarios que sigue {username}. Es público: no necesita token. 200 con la lista."
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                                            "pm.test(\"Devuelve una lista\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Seguir usuario",
+                            "request": {
+                                "method": "PUT",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/usuarios/me/seguidos/Yisus0714",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "usuarios",
+                                        "me",
+                                        "seguidos",
+                                        "Yisus0714"
+                                    ]
+                                },
+                                "description": "El usuario del token empieza a seguir a {username}. Necesita haber iniciado sesión. 204 sin cuerpo; repetirla no da error."
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Dejar de seguir usuario",
+                            "request": {
+                                "method": "DELETE",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/usuarios/me/seguidos/Yisus0714",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "usuarios",
+                                        "me",
+                                        "seguidos",
+                                        "Yisus0714"
+                                    ]
+                                },
+                                "description": "El usuario del token deja de seguir a {username}. Necesita haber iniciado sesión. 204 sin cuerpo."
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "Reseñas",
+                    "item": [
+                        {
+                            "name": "Feed Tu comunidad",
+                            "request": {
+                                "auth": {
+                                    "type": "noauth"
+                                },
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/resenas?seguidoPor=regiiniita",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "resenas"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "seguidoPor",
+                                            "value": "regiiniita"
+                                        }
+                                    ]
+                                },
+                                "description": "Feed Tu comunidad: reseñas de los usuarios que sigue {seguidoPor}, de la más reciente a la más antigua. Público. 200 con la lista."
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                                            "pm.test(\"Devuelve una lista\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
+                                            "pm.test(\"Ninguna reseña es de quien consulta\", () => pm.response.json().forEach(r => pm.expect(r.autor.username).to.not.eql(\"regiiniita\")));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Reseñas de un perfil",
+                            "request": {
+                                "auth": {
+                                    "type": "noauth"
+                                },
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/resenas?autor=Yisus0714",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "resenas"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "autor",
+                                            "value": "Yisus0714"
+                                        }
+                                    ]
+                                },
+                                "description": "Pestaña Reseñas de Mi Perfil y Perfil público: reseñas escritas por {autor}. Público. 200 con la lista."
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                                            "const lista = pm.response.json();",
+                                            "if (lista.length) pm.environment.set(\"resenaAjenaId\", lista[0].id); // reseña de otro usuario, para las pruebas 403 y de reportes"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Compartir reseña",
+                            "request": {
+                                "method": "POST",
+                                "header": [],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"lugarId\": {{lugarId}},\n  \"calificacion\": 5,\n  \"texto\": \"Muy buen lugar, lo recomiendo.\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/resenas",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "resenas"
+                                    ]
+                                },
+                                "description": "Botón Publicar de Compartir reseña. El autor es el usuario del token. Necesita token. 201 con la reseña creada. Regla: solo una reseña por lugar; si ya tienes una en ese lugar responde 422 (cambia lugarId o ejecuta antes \"Eliminar reseña\")."
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                                            "pm.test(\"Trae id y lugar\", () => { const r = pm.response.json(); pm.expect(r.id).to.be.a(\"number\"); pm.expect(r.lugar.id).to.eql(Number(pm.environment.get(\"lugarId\"))); });",
+                                            "pm.environment.set(\"resenaId\", pm.response.json().id);"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Compartir reseña inválida",
+                            "request": {
+                                "method": "POST",
+                                "header": [],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"calificacion\": 9,\n  \"texto\": \"\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/resenas",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "resenas"
+                                    ]
+                                },
+                                "description": "Ejemplo de validación: faltan datos y la calificación pasa de 5. 400 con el mensaje de cada campo."
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                                            "pm.test(\"Indica los campos\", () => pm.expect(pm.response.json().campos).to.have.keys(\"lugarId\",\"calificacion\",\"texto\"));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Compartir reseña repetida (422)",
+                            "request": {
+                                "method": "POST",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/resenas",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "resenas"
+                                    ]
+                                },
+                                "description": "Regla: una reseña por lugar. Se ejecuta justo después de \"Compartir reseña\" con el mismo lugar. 422.",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"lugarId\": \"{{lugarId}}\",\n  \"calificacion\": 4,\n  \"texto\": \"Intento de segunda reseña en el mismo lugar.\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 422\", () => pm.response.to.have.status(422));",
+                                            "pm.test(\"Mensaje de error: Ya dejaste una reseña\", () => pm.expect(JSON.stringify(pm.response.json())).to.include(\"Ya dejaste una reseña\"));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Editar reseña",
+                            "request": {
+                                "method": "PATCH",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/resenas/{{resenaId}}",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "resenas",
+                                        "{{resenaId}}"
+                                    ]
+                                },
+                                "description": "Opción Editar de una reseña propia. Solo cambia lo que se envía. Requiere token y ser el autor. 200 con la reseña actualizada.",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"calificacion\": 3,\n  \"texto\": \"Editada desde Postman.\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                                            "pm.test(\"Cambió calificación y texto\", () => { const r = pm.response.json(); pm.expect(r.calificacion).to.eql(3); pm.expect(r.texto).to.eql(\"Editada desde Postman.\"); });"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Editar reseña de otro usuario (403)",
+                            "request": {
+                                "method": "PATCH",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/resenas/{{resenaAjenaId}}",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "resenas",
+                                        "{{resenaAjenaId}}"
+                                    ]
+                                },
+                                "description": "Verificación de propiedad: editar la reseña de otra persona. 403. Antes ejecuta \"Reseñas de un perfil\" para llenar resenaAjenaId.",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"texto\": \"Intento de editar una reseña ajena.\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 403\", () => pm.response.to.have.status(403));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Reportar reseña propia (422)",
+                            "request": {
+                                "method": "POST",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/resenas/{{resenaId}}/reportes",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "resenas",
+                                        "{{resenaId}}",
+                                        "reportes"
+                                    ]
+                                },
+                                "description": "No se puede reportar tu propia reseña. 422.",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"motivo\": \"Spam\",\n  \"comentario\": \"Prueba\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 422\", () => pm.response.to.have.status(422));",
+                                            "pm.test(\"Mensaje de error: No puedes reportar tu propia reseña\", () => pm.expect(JSON.stringify(pm.response.json())).to.include(\"No puedes reportar tu propia reseña\"));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Reportar reseña",
+                            "request": {
+                                "method": "POST",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/resenas/{{resenaAjenaId}}/reportes",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "resenas",
+                                        "{{resenaAjenaId}}",
+                                        "reportes"
+                                    ]
+                                },
+                                "description": "Botón Reportar del modal Reportar reseña. Motivos: Spam, Contenido ofensivo, Información falsa. Requiere token. 201 sin cuerpo; la reseña pasa a REPORTADA y el reporte queda PENDIENTE para el admin.",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"motivo\": \"Contenido ofensivo\",\n  \"comentario\": \"Lenguaje inapropiado hacia el personal.\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"201 creado (o 422 si ya la habías reportado y sigue pendiente)\", () => pm.expect([201, 422]).to.include(pm.response.code));",
+                                            "if (pm.response.code === 422) pm.expect(JSON.stringify(pm.response.json())).to.include(\"Ya reportaste\");"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Reportar reseña repetida (422)",
+                            "request": {
+                                "method": "POST",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/resenas/{{resenaAjenaId}}/reportes",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "resenas",
+                                        "{{resenaAjenaId}}",
+                                        "reportes"
+                                    ]
+                                },
+                                "description": "No se puede reportar dos veces la misma reseña mientras el reporte siga pendiente. 422.",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"motivo\": \"Spam\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 422\", () => pm.response.to.have.status(422));",
+                                            "pm.test(\"Mensaje de error: Ya reportaste\", () => pm.expect(JSON.stringify(pm.response.json())).to.include(\"Ya reportaste\"));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Reportar reseña con motivo inválido (400)",
+                            "request": {
+                                "method": "POST",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/resenas/{{resenaAjenaId}}/reportes",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "resenas",
+                                        "{{resenaAjenaId}}",
+                                        "reportes"
+                                    ]
+                                },
+                                "description": "Validación: el motivo debe ser uno de la lista. 400 con el mensaje del campo.",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"motivo\": \"Otro\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                                            "pm.test(\"Indica el campo motivo\", () => pm.expect(pm.response.json().campos).to.have.property(\"motivo\"));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Reportar reseña inexistente (404)",
+                            "request": {
+                                "method": "POST",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/resenas/999999/reportes",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "resenas",
+                                        "999999",
+                                        "reportes"
+                                    ]
+                                },
+                                "description": "La reseña no existe. 404.",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"motivo\": \"Spam\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Eliminar reseña de otro usuario (403)",
+                            "request": {
+                                "method": "DELETE",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/resenas/{{resenaAjenaId}}",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "resenas",
+                                        "{{resenaAjenaId}}"
+                                    ]
+                                },
+                                "description": "Verificación de propiedad: eliminar la reseña de otra persona. 403."
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 403\", () => pm.response.to.have.status(403));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Eliminar reseña",
+                            "request": {
+                                "method": "DELETE",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/resenas/{{resenaId}}",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "resenas",
+                                        "{{resenaId}}"
+                                    ]
+                                },
+                                "description": "Opción Eliminar de una reseña propia. Borra también sus reportes. 204 sin cuerpo. Al final del flujo, para poder volver a ejecutar \"Compartir reseña\"."
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "Catálogo",
+                    "item": [
+                        {
+                            "name": "Listar lugares",
+                            "request": {
+                                "auth": {
+                                    "type": "noauth"
+                                },
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/lugares",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "lugares"
+                                    ]
+                                },
+                                "description": "Pantalla Catálogo. Lista los lugares; acepta query, categoria y orden. Público. 200 con la lista."
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Detalle de lugar",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/lugares/{{lugarId}}",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "lugares",
+                                        "{{lugarId}}"
+                                    ]
+                                },
+                                "description": "Página de detalle del lugar (dirección, categoría, promedio y total de reseñas). Público. 200. (Depende del endpoint GET /api/lugares/{id} del Integrante 2.)",
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                                            "pm.test(\"Trae el id pedido\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"lugarId\"))));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Reseñas de un lugar",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/api/resenas?lugarId={{lugarId}}",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "resenas"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "lugarId",
+                                            "value": "{{lugarId}}"
+                                        }
+                                    ]
+                                },
+                                "description": "Reseñas visibles de un lugar para la página de detalle. Público. 200 con la lista.",
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "response": [],
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                                            "pm.test(\"Todas son del lugar\", () => pm.response.json().forEach(r => pm.expect(r.lugar.id).to.eql(Number(pm.environment.get(\"lugarId\")))));"
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{token}}",
+                "type": "string"
+            }
+        ]
+    }
 }
