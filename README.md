@@ -40,9 +40,14 @@ Java 21 o compatible y MySQL 8. Para probar las peticiones de la API se usa Post
    .\mvnw.cmd spring-boot:run
    ~~~
 
+
+6. Cargar los datos de prueba. Con la aplicación ya arrancada al menos una vez (para que existan las tablas y las cuentas de prueba), abrir ScriptPruebas.sql en MySQL Workbench y ejecutarlo completo una sola vez. Crea categorías, lugares, reseñas, seguimientos y reportes para la demo. Si se ejecuta dos veces, las categorías quedan repetidas y el script marca error; en ese caso, borrar los datos de prueba y volver a ejecutarlo una sola vez.
+
 En IntelliJ también se puede ejecutar la clase RedSocialProyectoFinalApplication. El directorio de trabajo debe ser red-social-proyecto-final para que se lea el archivo de configuración local.
 
 JWT_SECRET se usa para firmar y también para validar el token de las rutas protegidas. Sin esa línea la aplicación no arranca y muestra Could not resolve placeholder 'JWT_SECRET'. El archivo debe llamarse exactamente application-local.properties y estar junto a pom.xml. En Windows, comprobar que no se guardó como application-local.properties.txt.
+
+
 
 ## Cómo revisar el avance
 
@@ -176,11 +181,11 @@ Para agregar un módulo o guardar cambios en la colección: crear una carpeta po
 
 Cada petición corresponde a una acción del sitio. Los datos de entrada se validan con Bean Validation y las respuestas se devuelven con DTOs. El inicio de sesión ya genera el JWT.
 
-El token ya se valida en las rutas /api/usuarios/me/** y en POST /api/resenas, y sin token responden 401. Los errores de la API ya se unifican en JSON con @RestControllerAdvice.
+El token ya se valida en las rutas /api/usuarios/me/**, POST /api/resenas, PATCH /api/resenas/{id} y DELETE /api/resenas/{id}, y sin token responden 401. Los errores de la API ya se unifican en JSON con @RestControllerAdvice.
 
 El avance pide integrar el código en main y entregar una colección de Postman en JSON, organizada por módulo, con variables para la dirección del servidor y el token.
 
-La colección entregada está en postman/ y tiene los módulos Registro y acceso, Perfil y configuración, Seguimiento y Reseñas, y las variables baseUrl, token y lugarId están en el entorno The Spot.
+La colección entregada está en postman/ y tiene los módulos Registro y acceso, Perfil y configuración, Catálogo, Seguimiento y Reseñas, y las variables baseUrl, token y lugarId están en el entorno The Spot.
 
 ## Tecnologías utilizadas
 
