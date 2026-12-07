@@ -1,5 +1,6 @@
 package com.aplicaciones_web.red_social_proyecto_final.services;
 
+import Dominio.Rol;
 import com.aplicaciones_web.red_social_proyecto_final.dto.ResumenVista;
 import com.aplicaciones_web.red_social_proyecto_final.dto.UsuarioActivoVista;
 import com.aplicaciones_web.red_social_proyecto_final.repository.ResenaRepository;
@@ -32,14 +33,14 @@ public class DashboardService {
         return new ResumenVista(
                 (int) lugares.count(),
                 (int) resenas.countByFechaBetween(inicioMes, hoy),
-                (int) usuarios.countByActivoTrue(),
+                (int) usuarios.countByActivoTrueAndRolNot(Rol.ADMINISTRADOR.name()),
                 // Redondea a un decimal; 0 cuando todavía no hay reseñas.
                 promedio == null ? 0 : Math.round(promedio * 10) / 10.0);
     }
 
     @Transactional(readOnly = true)
     public List<UsuarioActivoVista> usuariosMasActivos() {
-        return usuarios.findTop5ByActivoTrueOrderByTotalResenasDesc().stream()
+        return usuarios.findTop5ByActivoTrueAndRolNotOrderByTotalResenasDesc(Dominio.Rol.ADMINISTRADOR.name()).stream()
                 .map(u -> new UsuarioActivoVista(u.getNombre(), "@" + u.getUsername(), u.getTotalResenas(),u.getFotoPerfil()))
                 .toList();
     }

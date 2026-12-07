@@ -192,7 +192,7 @@ public class ResenaService {
 
     /** Convierte la entidad en el JSON que consumen el feed y los perfiles. */
     private static ResenaResponse aRespuesta(Resena r) {
-        var autor = new ResenaResponse.AutorResumen(r.getAutor().getUsername(), r.getAutor().getNombre());
+        var autor = new ResenaResponse.AutorResumen(r.getAutor().getUsername(), r.getAutor().getNombre(),r.getAutor().getFotoPerfil());
         var l = r.getLugar();
         var lugar = new ResenaResponse.LugarResumen(l.getId(), l.getNombre(), l.getCategoria().getNombre(),
                 l.getDireccion(), l.getImagen());

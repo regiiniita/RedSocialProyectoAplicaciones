@@ -9,4 +9,6 @@ public class UsuarioSeguidoResponse {
     private Long id;
     private String username;
     private String nombre;
+    private String fotoPerfil;
+
 }

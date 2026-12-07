@@ -25,7 +25,7 @@ public class SeguimientoService {
         CuentaUsuario cuenta = buscarActivo(username);
         return seguimientos.findSeguidosBySeguidorId(cuenta.getId()).stream()
                 .filter(CuentaUsuario::isActivo)
-                .map(u -> new UsuarioSeguidoResponse(u.getId(), u.getUsername(), u.getNombre()))
+                .map(u -> new UsuarioSeguidoResponse(u.getId(), u.getUsername(), u.getNombre(),u.getFotoPerfil()))
                 .toList();
     }
 
@@ -64,7 +64,7 @@ public class SeguimientoService {
         CuentaUsuario cuenta = buscarActivo(username);
         return seguimientos.findSeguidoresBySeguidoId(cuenta.getId()).stream()
                 .filter(CuentaUsuario::isActivo)
-                .map(u -> new UsuarioSeguidoResponse(u.getId(), u.getUsername(), u.getNombre()))
+                .map(u -> new UsuarioSeguidoResponse(u.getId(), u.getUsername(), u.getNombre(),u.getFotoPerfil()))
                 .toList();
     }
 

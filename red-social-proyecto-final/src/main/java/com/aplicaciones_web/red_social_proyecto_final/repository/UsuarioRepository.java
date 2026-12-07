@@ -21,8 +21,8 @@ public interface UsuarioRepository extends JpaRepository<CuentaUsuario, Long> {
             String nombre, String username, String email);
 
     /** Cuenta los usuarios activos en la plataforma. */
-    long countByActivoTrue();
+    long countByActivoTrueAndRolNot(String rol);
 
     /** Busca los 5 usuarios activos con mas reseñas en la plataforma. */
-    List<CuentaUsuario> findTop5ByActivoTrueOrderByTotalResenasDesc();
+    List<CuentaUsuario> findTop5ByActivoTrueAndRolNotOrderByTotalResenasDesc(String rol);
 }

@@ -25,6 +25,8 @@ public class ResenaResponse {
     public static class AutorResumen {
         private String username;
         private String nombre;
+        private String fotoPerfil;
+
     }
 
     /** Lugar reseñado, con lo que muestra la tarjeta. */
