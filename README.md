@@ -15,7 +15,7 @@ app.frontend.url=http://localhost:3000
 ~~~
 RedSocialProyectoAplicaciones/
 ├── postman/                         Colección y entorno de Postman
-├── ScriptPruebas.sql                Datos de prueba para reseñas
+├── ScriptPruebas.sql                Datos de prueba (lugares, reseñas, reportes, seguimientos y perfiles)
 ├── equipo5.mdj                      Modelo de diseño (StarUML)
 ├── red-social-proyecto-final/       Backend (Spring Boot)
 │   ├── pom.xml
@@ -37,8 +37,6 @@ RedSocialProyectoAplicaciones/
 │           ├── application.properties
 │           ├── templates/           Vistas Thymeleaf (panel de administración)
 │           ├── static/styles/       Hojas de estilo del panel
-│           └── dummy/lugares/       Imágenes de los lugares de prueba
-└── the-spot-frontend/               Sitio para clientes (proyecto aparte)
 ~~~
 
 ## Qué se necesita
@@ -79,6 +77,8 @@ Java 21 o compatible y MySQL 8. Para probar las peticiones de la API se usa Post
    .\mvnw.cmd spring-boot:run
    ~~~
 
+6. Una vez que la aplicación haya arrancado por primera vez (y se hayan creado las tablas y los usuarios base), abrir el archivo `ScriptPruebas.sql` ubicado en la raíz del repositorio y ejecutarlo en MySQL (por ejemplo, desde MySQL Workbench) para cargar las categorías, los 12 lugares con fotos en Cloudinary, las reseñas, los reportes, los seguimientos y los datos completos de los perfiles.
+
 En IntelliJ también se puede ejecutar la clase RedSocialProyectoFinalApplication. El directorio de trabajo debe ser red-social-proyecto-final para que se lea el archivo de configuración local.
 
 JWT_SECRET se usa para firmar y también para validar el token de las rutas protegidas. Sin esa línea la aplicación no arranca y muestra Could not resolve placeholder 'JWT_SECRET'. El archivo debe llamarse exactamente application-local.properties y estar junto a pom.xml. En Windows, comprobar que no se guardó como application-local.properties.txt.
@@ -90,11 +90,12 @@ JWT_SECRET se usa para firmar y también para validar el token de las rutas prot
 - Entrar a http://localhost:5500/catalogo.html para probar la búsqueda, la categoría y el orden. Si la base está vacía, entrar al panel, crear una categoría y guardar un lugar con foto. Al volver al catálogo debe aparecer su tarjeta con la imagen.
 - Entrar a http://localhost:5500/configuracion.html después de iniciar sesión. El formulario muestra los datos actuales de la cuenta. Al cambiar nombres, apellidos, fecha de nacimiento o género y pulsar Guardar Cambios, aparece el mensaje de cambios guardados con los datos nuevos. Si no hay sesión iniciada, redirige a login.html.
 
-Las cuentas de prueba se crean al arrancar si no existen y está habilitada la carga de datos de prueba.
+Las cuentas de prueba se crean al arrancar si no existen y está habilitada la carga de datos de prueba (`DatosIniciales`):
 
-- Panel en http://localhost:8080/admin/login. Usuario admin y contraseña Admin123!
-- Cliente en http://localhost:5500/login.html (frontend). Usuario regiiniita y contraseña Usuario123!
-- También se crean Yisus0714 (activo) y rams3s (inactivo), con la misma contraseña Usuario123!. Una cuenta inactiva no puede iniciar sesión ni ser seguida.
+- Panel en http://localhost:8080/admin/login. Usuario `admin` y contraseña `Admin123!`
+- Cliente en http://localhost:5500/login.html (frontend). Usuario `regiiniita` y contraseña `Usuario123!`
+- También se crean `Yisus0714`, `mariana_o` y `martin_b` (activos), además de `rams3s` (inactivo), todos con la misma contraseña `Usuario123!`. Una cuenta inactiva no puede iniciar sesión ni ser seguida.
+
 
 ## Peticiones para Postman
 
@@ -180,22 +181,20 @@ Reglas del perfil:
 - Solo se puede consultar el perfil de cuentas activas.
 - Si los datos no son válidos responde 400 y si el usuario no existe responde 404, ambos con el JSON de error.
 
-Para probar el seguimiento con los datos de prueba, en este orden:
+Para probar el seguimiento con los datos de prueba (si ya se corrió `ScriptPruebas.sql`, `regiiniita` ya sigue a `Yisus0714` y `mariana_o`):
 
-1. Iniciar Sesión con regiiniita.
-2. Seguimiento → Seguir usuario. Sigue a Yisus0714 y debe responder 204.
-3. Seguimiento → Listar seguidos. Debe devolver 200 con Yisus0714 en la lista.
-4. Seguimiento → Dejar de seguir usuario. Debe responder 204.
-5. Seguimiento → Listar seguidos otra vez. La lista debe salir vacía.
+1. Iniciar Sesión con `regiiniita`.
+2. Seguimiento → Listar seguidos. Debe devolver 200 con `Yisus0714` y `mariana_o` en la lista.
+3. Seguimiento → Seguir usuario. Sigue a `martin_b` y debe responder 204.
+4. Seguimiento → Dejar de seguir usuario. Deja de seguir a `martin_b` y debe responder 204.
 
-Para probar las reseñas con los datos de prueba (cargar antes ScriptPruebas.sql), en este orden:
+Para probar las reseñas con los datos de prueba (cargar antes `ScriptPruebas.sql`), en este orden:
 
-1. Iniciar Sesión con regiiniita.
-2. Seguimiento → Seguir usuario, para que regiiniita siga a Yisus0714.
-3. Reseñas → Feed Tu comunidad. Debe responder 200 solo con reseñas de Yisus0714.
-4. Reseñas → Reseñas de un perfil. Debe responder 200 solo con reseñas de Yisus0714.
-5. Reseñas → Compartir reseña. Debe responder 201 con la reseña creada. Si responde 404, cambiar lugarId en el entorno por el id de un lugar que exista (GET /api/lugares).
-6. Seguimiento → Listar seguidores. Debe responder 200 con regiiniita en la lista de seguidores de Yisus0714.
+1. Iniciar Sesión con `regiiniita`.
+2. Reseñas → Feed Tu comunidad. Debe responder 200 solo con reseñas de `Yisus0714` y `mariana_o` (sin mostrar las de `martin_b` porque `regiiniita` no lo sigue).
+3. Reseñas → Reseñas de un perfil. Debe responder 200 solo con reseñas de `Yisus0714`.
+4. Reseñas → Compartir reseña. Debe responder 201 con la reseña creada. Si responde 404, cambiar `lugarId` en el entorno por el id de un lugar que exista (`GET /api/lugares`).
+5. Seguimiento → Listar seguidores. Debe responder 200 con `regiiniita` y `martin_b` en la lista de seguidores de `Yisus0714`.
 
 Cada petición de la colección trae pruebas que se ven en la pestaña Test Results. Si Seguir usuario o Dejar de seguir usuario responden 401, el token está vacío o venció: volver a enviar Iniciar Sesión. Si Postman muestra error de conexión, comprobar que la aplicación está corriendo y que el entorno The Spot está elegido.
 
