@@ -14,7 +14,7 @@ import org.springframework.core.annotation.Order;
 
 /** Agrega cuentas mock para probar el módulo sin reemplazar los datos existentes. */
 @Component
-@Order(0)                                            // línea nueva
+@Order(0)
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "app.datos-prueba.habilitados", havingValue = "true")
 public class DatosIniciales implements ApplicationRunner {
@@ -37,14 +37,16 @@ public class DatosIniciales implements ApplicationRunner {
                 usuarioPassword, "USUARIO_REGISTRADO", true, 0);
         crearSiNoExiste("Jesus Martinez", "Yisus0714", "JesusM@gmail.com",
                 usuarioPassword, "USUARIO_REGISTRADO", true, 0);
+        crearSiNoExiste("Mariana Orduño", "mariana_o", "mariana.orduno@gmail.com",
+                usuarioPassword, "USUARIO_REGISTRADO", true, 0);
+        crearSiNoExiste("Martín Bernal", "martin_b", "martin.bernal@gmail.com",
+                usuarioPassword, "USUARIO_REGISTRADO", true, 0);
         crearSiNoExiste("Ramses", "rams3s", "ramses30@gmail.com",
                 usuarioPassword, "USUARIO_REGISTRADO", false, 0);
     }
 
-
     private void crearSiNoExiste(String nombre, String username, String email,
                                  String password, String rol, boolean activo, int totalResenas) {
-        // No cambia contraseñas ni reactiva cuentas al reiniciar la aplicación.
         if (usuarios.findByUsernameIgnoreCase(username).isEmpty()) {
             usuarios.save(new CuentaUsuario(null, nombre, username, email,
                     encoder.encode(password), rol, activo, totalResenas,
