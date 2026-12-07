@@ -10,6 +10,37 @@ El backend acepta peticiones del frontend desde los orígenes de `app.frontend.u
 app.frontend.url=http://localhost:3000
 ~~~
 
+## Estructura del proyecto
+
+~~~
+RedSocialProyectoAplicaciones/
+├── postman/                         Colección y entorno de Postman
+├── ScriptPruebas.sql                Datos de prueba para reseñas
+├── equipo5.mdj                      Modelo de diseño (StarUML)
+├── red-social-proyecto-final/       Backend (Spring Boot)
+│   ├── pom.xml
+│   ├── application-local.properties Configuración local (excluida de Git)
+│   └── src/main/
+│       ├── java/
+│       │   ├── com/aplicaciones_web/red_social_proyecto_final/
+│       │   │   ├── config/          Seguridad, CORS, Cloudinary y datos de prueba
+│       │   │   ├── controller/      Controladores del panel (Thymeleaf)
+│       │   │   │   └── api/         Controladores REST (/api/**)
+│       │   │   ├── dto/             Objetos de vista
+│       │   │   │   └── api/         Solicitudes y respuestas de la API
+│       │   │   ├── model/           Entidades JPA
+│       │   │   ├── repository/      Acceso a datos (Spring Data JPA)
+│       │   │   ├── seguridad/       Autenticación del administrador
+│       │   │   └── services/        Reglas de negocio
+│       │   └── Dominio/             Enums y excepciones del dominio
+│       └── resources/
+│           ├── application.properties
+│           ├── templates/           Vistas Thymeleaf (panel de administración)
+│           ├── static/styles/       Hojas de estilo del panel
+│           └── dummy/lugares/       Imágenes de los lugares de prueba
+└── the-spot-frontend/               Sitio para clientes (proyecto aparte)
+~~~
+
 ## Qué se necesita
 
 Java 21 o compatible y MySQL 8. Para probar las peticiones de la API se usa Postman. El proyecto ya incluye Maven Wrapper. La primera ejecución necesita internet para descargar las dependencias.
@@ -72,11 +103,19 @@ Usar http://localhost:8080 como dirección del servidor.
 - POST /api/usuarios recibe username, email y password en JSON. Devuelve 201 con id, username y email.
 - POST /api/sesiones recibe username y password en JSON. Devuelve 200 con el token si las credenciales son correctas.
 - GET /api/usuarios/me devuelve en JSON el perfil del usuario del token: id, username, nombres, apellidos, email, fechaNacimiento, genero, totalResenas, totalSeguidores y totalSeguidos. Necesita token. Devuelve 200. Lo usan Mi Perfil y la pantalla de Configuración para llenar el formulario.
-- PATCH /api/usuarios/me recibe en JSON nombres, apellidos, fechaNacimiento (AAAA-MM-DD) y genero (Femenino, Masculino u Otro). Todos son opcionales y solo se cambian los que se envían. Necesita token. Devuelve 200 con el perfil actualizado. Lo usa el botón Guardar Cambios de Configuración.
+- PATCH /api/usuarios/me recibe en JSON nombres, apellidos, fechaNacimiento (AAAA-MM-DD) y genero (Femenino, Masculino u Otro) y biografia (máximo 160 caracteres). Todos son opcionales y solo se cambian los que se envían. Necesita token. Devuelve 200 con el perfil actualizado. Lo usa el botón Guardar Cambios de Configuración.
 - GET /api/usuarios/{username} devuelve el perfil público de {username}: id, username, nombres, apellidos y los contadores de reseñas, seguidores y seguidos. No incluye email, fecha de nacimiento ni género. No necesita token. Devuelve 200.
+- PUT /api/usuarios/me/foto recibe la imagen en el campo imagen (multipart/form-data, PNG, JPG o WebP de hasta 10 MB) y reemplaza la foto de perfil. Necesita token. Devuelve 200 con el perfil actualizado.
+- DELETE /api/usuarios/me/foto quita la foto de perfil. Necesita token. Devuelve 200 con el perfil actualizado.
 - GET /api/lugares devuelve la lista en JSON. Se puede probar con query para buscar, categoria para filtrar y orden para ordenar. Los valores de orden son recientes, mejor_valorado y mas_resenados. Escribir la categoría con el nombre que tiene en MySQL, incluidas las tildes.
+- GET /api/lugares/{id} devuelve el detalle de un lugar: foto, dirección, horario, teléfono, rango de precios, promedio y total de reseñas. No necesita token. Devuelve 200, o 404 si el lugar no existe.
+- GET /api/categorias devuelve la lista de categorías ordenadas por nombre. No necesita token. Devuelve 200. Lo usa el filtro del catálogo.
 - GET /api/resenas devuelve en JSON las reseñas visibles (sin las ocultas por moderación ni las de cuentas inactivas), de la más reciente a la más antigua. No necesita token. Devuelve 200. Acepta dos filtros opcionales: seguidoPor={username} trae solo las reseñas de los usuarios que sigue {username} (feed Tu comunidad) y autor={username} trae solo las reseñas escritas por {username} (pestaña Reseñas de Mi Perfil y de Perfil público). Cada reseña trae id, fecha, calificacion, texto, imagen, autor (username y nombre) y lugar (id, nombre, categoria, direccion e imagen).
+- GET /api/resenas?lugarId={id} también acepta un tercer filtro opcional, lugarId, que trae solo las reseñas de ese lugar (página de detalle del lugar). Responde 404 si el lugar no existe.
 - POST /api/resenas recibe en JSON lugarId, calificacion (1 a 5) y texto (máximo 1000 caracteres). El autor es el usuario del token. Necesita token. Devuelve 201 con la reseña creada y suma 1 al contador de reseñas del autor. Lo usa el botón Publicar de Compartir reseña.
+- PATCH /api/resenas/{id} recibe en JSON calificacion (1 a 5) y/o texto; solo se cambia lo que se envía. Necesita token y que la reseña sea del usuario del token. Devuelve 200 con la reseña actualizada, 403 si es de otro usuario y 422 si fue ocultada por moderación.
+- DELETE /api/resenas/{id} elimina una reseña propia y la descuenta del contador del autor. Necesita token. Devuelve 204 sin cuerpo y 403 si es de otro usuario.
+- POST /api/resenas/{id}/reportes recibe en JSON motivo (Spam, Contenido ofensivo o Información falsa) y comentario opcional (máximo 500 caracteres). Necesita token. Devuelve 201 sin cuerpo. Responde 404 si la reseña no existe y 422 si es propia, ya está oculta o ya fue reportada por el mismo usuario.
 - GET /api/usuarios/{username}/seguidores devuelve en JSON la lista de usuarios activos que siguen a {username}. Cada uno trae id, username y nombre. No necesita token. Devuelve 200. Lo usa la pestaña Seguidores de los perfiles.
 - GET /api/usuarios/{username}/seguidos devuelve en JSON la lista de usuarios que sigue {username}. Cada uno trae id, username y nombre. No necesita token. Devuelve 200.
 - PUT /api/usuarios/me/seguidos/{username} hace que el usuario del token empiece a seguir a {username}. Necesita token. Devuelve 204 sin cuerpo. Si ya lo seguía no da error ni duplica el seguimiento.
