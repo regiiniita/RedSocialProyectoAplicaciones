@@ -16,6 +16,7 @@ public class UsuarioVista {
     private int totalResenas;
     private String estado;
     private boolean administrador;
+    private String fotoPerfil;
 
     /** Indica si la tabla debe ofrecer la acción de desactivar. */
     public boolean isDesactivable() {

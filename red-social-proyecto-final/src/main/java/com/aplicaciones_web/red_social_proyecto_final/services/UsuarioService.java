@@ -44,7 +44,7 @@ public class UsuarioService {
                 filtro, filtro, filtro);
         return usuarios.stream()
                 .map(u -> new UsuarioVista(u.getId(), u.getNombre(), u.getUsername(), u.getEmail(),
-                        u.getTotalResenas(), u.isActivo() ? "Activo" : "Inactivo", u.esAdministrador())).toList();
+                        u.getTotalResenas(), u.isActivo() ? "Activo" : "Inactivo", u.esAdministrador(),u.getFotoPerfil())).toList();
     }
 
     /**

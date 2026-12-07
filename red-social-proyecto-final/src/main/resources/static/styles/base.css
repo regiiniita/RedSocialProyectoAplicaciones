@@ -300,6 +300,14 @@ textarea.campo {
   width: 7rem;
   height: 7rem;
 }
+.avatar--icono{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: #7A7A7A;
+  background: none;
+}
 
 
 .estrellas {

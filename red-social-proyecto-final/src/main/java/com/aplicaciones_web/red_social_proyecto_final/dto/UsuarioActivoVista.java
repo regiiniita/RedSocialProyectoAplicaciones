@@ -12,4 +12,5 @@ public class UsuarioActivoVista {
     private String nombre;
     private String handle;
     private int conteoResenas;
+    private String fotoPerfil;
 }

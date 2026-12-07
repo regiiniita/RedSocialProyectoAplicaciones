@@ -54,7 +54,9 @@
                     <div class="lista-usuarios">
                         <div class="usuario-item" th:each="usr : ${usuariosMasActivos}">
                             <div class="usuario-item__perfil">
-                                <img class="avatar avatar--sm" th:src="@{/img/avatar.svg}" alt="">
+                                <span th:if="${usr.fotoPerfil != null}" class="avatar avatar--sm"
+                                      th:style="'background-image:url('+${usr.fotoPerfil}+'); background-size: cover;background-position:center:'"></span>
+                                <i th:unless="${usr.fotoPerfil !=null}" class="bi bi-person-circle avatar avatar--sm avatar--icono" aria-hidden="true"></i>
                                 <div class="usuario-item__detalles">
                                     <span class="usuario-item__nombre" th:text="${usr.nombre}"></span>
                                     <span class="usuario-item__handle" th:text="${usr.handle}"></span>

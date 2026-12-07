@@ -40,7 +40,7 @@ public class DashboardService {
     @Transactional(readOnly = true)
     public List<UsuarioActivoVista> usuariosMasActivos() {
         return usuarios.findTop5ByActivoTrueOrderByTotalResenasDesc().stream()
-                .map(u -> new UsuarioActivoVista(u.getNombre(), "@" + u.getUsername(), u.getTotalResenas()))
+                .map(u -> new UsuarioActivoVista(u.getNombre(), "@" + u.getUsername(), u.getTotalResenas(),u.getFotoPerfil()))
                 .toList();
     }
 

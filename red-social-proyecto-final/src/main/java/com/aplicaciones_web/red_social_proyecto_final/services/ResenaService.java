@@ -204,7 +204,7 @@ public class ResenaService {
     static ResenaVista aVista(Resena r) {
         var autor = r.getAutor();
         var usuario = new UsuarioVista(autor.getId(), autor.getNombre(), autor.getUsername(), autor.getEmail(),
-                autor.getTotalResenas(), autor.isActivo() ? "Activo" : "Inactivo", autor.esAdministrador());
+                autor.getTotalResenas(), autor.isActivo() ? "Activo" : "Inactivo", autor.esAdministrador(),autor.getFotoPerfil());
         var l = r.getLugar();
         var c = l.getCategoria();
         var categoria = new CategoriaVista(c.getId(), c.getNombre(), c.getDescripcion(), c.getTotalLugares());

@@ -72,7 +72,8 @@
                 <div class="moderar-izq">
                     <div class="moderar-header">
                         <div class="usuario-item__perfil">
-                            <img class="avatar avatar--sm" th:src="@{/img/avatar.svg}" alt="Avatar">
+                            <img class="avatar avatar--sm" th:if="$resena.usuario.fotoPerfil !=null" th:src="${resena.usuario.fotoPerfil}" alt="Avatar">
+                            <i th:unless="${resena.fotoPerfil !=null}" class="bi bi-person-circle avatar avatar--sm avatar--icono" aria-hidden="true"></i>
                             <div class="usuario-item__detalles">
                                 <span class="usuario-item__nombre" th:text="${resena.usuario.nombre}"></span>
                                 <span class="usuario-item__handle" th:text="|@${resena.usuario.username}|"></span>
